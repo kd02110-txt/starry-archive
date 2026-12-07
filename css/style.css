@@ -592,7 +592,7 @@ body.diary-page {
   background: #1c3519 url("../images/site/diary/garden-tile.jpg") repeat;
   background-size: 440px auto;
   color: #34301f;
-  font-family: "MaruBuri", "Noto Serif KR", serif;
+  font-family: "MaruBuriSemiBold", "MaruBuri", "Noto Serif KR", serif;
 }
 .dstage {
   position: relative; margin: 0 auto;
@@ -699,7 +699,7 @@ body.writings-page {
   display: flex; align-items: center; justify-content: center;
   background: #8fb39b url("../images/site/writings/v4/tile.jpg") repeat;
   background-size: 400px auto;
-  font-family: "MaruBuri", "Noto Serif KR", serif;
+  font-family: "MaruBuriSemiBold", "MaruBuri", "Noto Serif KR", serif;
 }
 .writings-page .d-title { left: 36%; top: 4.5%; width: 28%; height: 19.5%; }
 .writings-page .dm-writings  { left: 23.329%; top: 23.992%; width: 13.241%; }
@@ -751,7 +751,7 @@ body.favorites-page {
   background: #e9a595 url("../images/site/favorites/tile.jpg") repeat;
   background-size: 400px auto;
   color: #4a2a26;
-  font-family: "MaruBuri", "Noto Serif KR", serif;
+  font-family: "MaruBuriSemiBold", "MaruBuri", "Noto Serif KR", serif;
 }
 .favorites-page .d-title { left: 34%; top: 3%; width: 32%; height: 15%; }
 .favorites-page .dm-writings  { left: 21.375%; top: 26.512%; width: 14.502%; }
@@ -818,7 +818,7 @@ body.about-page {
   background: #1c1a2e url("../images/site/about/tile.jpg") repeat;
   background-size: 400px auto;
   color: #2a2740;
-  font-family: "MaruBuri", "Noto Serif KR", serif;
+  font-family: "MaruBuriSemiBold", "MaruBuri", "Noto Serif KR", serif;
 }
 .about-page .d-title { left: 34%; top: 1.5%; width: 30%; height: 18%; }
 .about-page .dm-writings  { left: 24.716%; top: 19.960%; width: 12.610%; }
@@ -856,3 +856,10 @@ body.about-page {
   .a-paper .about-name { font-size: 1.12em; }
   .a-paper .about-block h2 { font-size: 1.15em; }
 }
+
+/* 화려한 그림 위에서도 글이 묻히지 않게: 마루부리 굵게 + 진한 글자색 + 글자 둘레 옅은 크림빛 (네 페이지 공통) */
+.d-paper { text-shadow: 0 0 5px rgba(255, 249, 234, .95), 0 0 2px rgba(255, 249, 234, .9); }
+.d-paper .tabs button { text-shadow: none; }
+.d-paper .page-intro, .d-paper .empty { color: #4a4330; }
+.f-paper .page-intro, .f-paper .fav-by, .f-paper .empty { color: #5a3a36; }
+.a-paper .about-block p, .a-paper .about-block li { color: #1c1a33; }
