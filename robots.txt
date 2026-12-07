@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://kd02110-txt.github.io/starry-archive/sitemap.xml
