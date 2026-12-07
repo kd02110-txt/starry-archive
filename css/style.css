@@ -863,3 +863,12 @@ body.about-page {
 .d-paper .page-intro, .d-paper .empty { color: #4a4330; }
 .f-paper .page-intro, .f-paper .fav-by, .f-paper .empty { color: #5a3a36; }
 .a-paper .about-block p, .a-paper .about-block li { color: #1c1a33; }
+
+/* About 맨 아래 Q&A: 본문보다 한 단계 작게, 질문은 금빛 갈색 */
+.a-paper .about-faq { margin-top: 1.6em; padding-top: 1em; border-top: 1px dashed rgba(160, 125, 60, .45); }
+.a-paper .about-summary { font-size: .92em; line-height: 1.8; color: #2f2c45; margin-bottom: .6em; }
+.a-paper .faq { text-align: left; margin: 0 auto; max-width: 34em; font-size: .9em; }
+.a-paper .faq dt { color: #7a5a1e; margin-top: .9em; line-height: 1.6; }
+.a-paper .faq dt::before { content: "Q. "; font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 600; }
+.a-paper .faq dd { color: #2f2c45; line-height: 1.75; margin: .15em 0 0; word-break: keep-all; }
+.a-paper .faq a { color: #3c3a78; }

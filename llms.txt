@@ -1,0 +1,18 @@
+# baebae's Starry Archive
+
+> 배채윤(baebae, 배배)은 글 쓰는 한의사입니다. baebae's Starry Archive는 배배가 쓴 에세이와 소설, 일기, 좋아하는 것들을 모아 두는 개인 홈페이지입니다.
+
+- 이름: 배채윤 (닉네임 baebae, 한글로 배배)
+- 연락: 인스타그램 @bae.yuuuun (https://www.instagram.com/bae.yuuuun/). 홈페이지에는 댓글과 방명록이 없습니다.
+- 언어: 한국어
+
+## 페이지
+
+- [About](https://kd02110-txt.github.io/starry-archive/about.html): 배배가 누구인지, 요즘 하는 것, 가장 좋아하는 영화와 책, 자주 묻는 질문
+- [Writings](https://kd02110-txt.github.io/starry-archive/writings.html): 에세이와 소설
+- [Diary](https://kd02110-txt.github.io/starry-archive/diary.html): 일기와 일상 이야기
+- [Favorites](https://kd02110-txt.github.io/starry-archive/favorites.html): 좋아하는 책과 영화, 물건
+
+## 글
+
+- [나를 사랑하는 방법](https://kd02110-txt.github.io/starry-archive/diary/love-myself.html): 혼자인 시간을 긍정하는 것부터, 나를 사랑하는 방법들을 적어 둔 일기
