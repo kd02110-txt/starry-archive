@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>baebae's Starry Archive</title>
+<meta name="description" content="반짝이는 기록들을 모아 두는 baebae의 아카이브예요.">
+<meta property="og:title" content="baebae's Starry Archive">
+<meta property="og:description" content="반짝이는 기록들을 모아 두는 baebae의 아카이브예요.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,600&family=Gowun+Batang:wght@400;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="stage">
+    <h1 class="sr-only">baebae's Starry Archive</h1>
+    <picture class="bg">
+      <source media="(max-width: 699px)" srcset="images/site/bg-mobile.jpg">
+      <img src="images/site/bg.jpg" width="1447" height="1087" alt="연청색 데님 위에 펼쳐진 패브릭 다이어리와 별 패치, 별똥별, 꽃, 케이크, 딸기 파우치. 제목 baebae's Starry Archive, personal homepage">
+    </picture>
+    <nav class="menu" aria-label="메뉴">
+      <a class="m-writings" href="writings.html"><img src="images/site/btn-writings.png" alt="Writings"></a>
+      <a class="m-diary" href="diary.html"><img src="images/site/btn-diary.png" alt="Diary"></a>
+      <a class="m-favorites" href="favorites.html"><img src="images/site/btn-favorites.png" alt="Favorites"></a>
+      <a class="m-about" href="about.html"><img src="images/site/btn-about.png" alt="About"></a>
+    </nav>
+    <!-- 다이어리 위 노란 별 = 인스타그램 버튼 -->
+    <a class="star-insta" href="https://www.instagram.com/bae.yuuuun/" target="_blank" rel="noopener" aria-label="Instagram (bae.yuuuun)">
+      <img src="images/site/star-instagram.png" alt="">
+      <span class="star-label" aria-hidden="true">Instagram</span>
+    </a>
+    <!-- 휴대폰에서만: personal homepage 와 같은 리본 위에 안내 문구 -->
+    <img class="star-hint" src="images/site/ribbon-hint.png" width="840" height="176" alt="psst, tap the yellow star">
+  </main>
+
+  <div class="intro" id="intro" hidden>
+    <img src="images/site/birthday-cake-loading.gif" alt="촛불이 켜지는 케이크">
+  </div>
+
+  <script src="js/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Favorites · baebae's Starry Archive</title>
+<meta name="description" content="호기심과 반짝임을 잊지 않게 해 주는 것들입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,600&family=Song+Myung&display=swap">
+<link rel="stylesheet" href="https://hangeul.pstatic.net/hangeul_static/css/maru-buri.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="favorites-page">
+  <a class="skip-link" href="#main">본문으로 바로 가기</a>
+  <div class="dstage">
+    <picture class="dbg">
+      <source media="(max-width: 699px)" srcset="images/site/favorites/bg-mobile.jpg">
+      <img src="images/site/favorites/bg.jpg" width="1586" height="992" alt="분홍 벨벳 보석함 안 펠트 위에 크림 글상자와 무지갯빛 조개 집게핀, 은 브로치, 헤드폰 쓴 분홍 곰 인형, 털실 방울, 와인색 모헤어 장갑, 꽃 자수 책갈피, 토끼 무늬 크레파스 지갑. 제목 baebae's Starry Archive, personal homepage">
+    </picture>
+    <a class="d-title" href="index.html"><span class="sr-only">baebae's Starry Archive 첫 화면으로</span></a>
+    <nav class="d-menu" aria-label="메뉴">
+      <a class="dm-writings" href="writings.html"><picture><source media="(max-width: 699px)" srcset="images/site/favorites/tag-writings-m.png"><img src="images/site/favorites/tag-writings.png" alt="Writings"></picture></a>
+      <a class="dm-diary" href="diary.html"><picture><source media="(max-width: 699px)" srcset="images/site/favorites/tag-diary-m.png"><img src="images/site/favorites/tag-diary.png" alt="Diary"></picture></a>
+      <a class="dm-favorites" href="favorites.html" aria-current="page"><picture><source media="(max-width: 699px)" srcset="images/site/favorites/tag-favorites-m.png"><img src="images/site/favorites/tag-favorites.png" alt="Favorites"></picture></a>
+      <a class="dm-about" href="about.html"><picture><source media="(max-width: 699px)" srcset="images/site/favorites/tag-about-m.png"><img src="images/site/favorites/tag-about.png" alt="About"></picture></a>
+    </nav>
+
+    <main id="main" class="d-paper f-paper">
+      <h1 class="sr-only">Favorites</h1>
+      <p class="page-intro">호기심과 반짝임을 잊지 않게 해 주는 것들입니다.</p>
+
+      <div class="tabs" data-tabs="fav-list" role="group" aria-label="분류">
+        <button type="button" data-kind="all">All</button>
+        <button type="button" data-kind="books">Books</button>
+        <button type="button" data-kind="movies">Movies</button>
+        <button type="button" data-kind="things">Things</button>
+      </div>
+
+      <ul class="fav-grid" id="fav-list">
+        <li class="fav-card" data-kind="books">
+          <p class="fav-kind">Books</p>
+          <p class="fav-name">『시지프 신화』</p>
+          <p class="fav-by">알베르 카뮈</p>
+          <!-- 좋아하는 이유를 쓰면 여기에: <p>...</p> -->
+        </li>
+        <li class="fav-card" data-kind="movies">
+          <p class="fav-kind">Movies</p>
+          <p class="fav-name">「에브리씽 에브리웨어 올 앳 원스」</p>
+          <!-- 좋아하는 이유를 쓰면 여기에: <p>...</p> -->
+        </li>
+      </ul>
+      <p class="empty" id="fav-list-empty" hidden>반짝이는 것들을 하나씩 모으는 중입니다.</p>
+    </main>
+  </div>
+
+  <script src="js/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diary · baebae's Starry Archive</title>
+<meta name="description" content="끝을 떠올리며, 오늘을 붙잡아 쓴 글들입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,600&family=Song+Myung&display=swap">
+<link rel="stylesheet" href="https://hangeul.pstatic.net/hangeul_static/css/maru-buri.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="diary-page">
+  <a class="skip-link" href="#main">본문으로 바로 가기</a>
+  <div class="dstage">
+    <picture class="dbg">
+      <source media="(max-width: 699px)" srcset="images/site/diary/bg-mobile.jpg">
+      <img src="images/site/diary/bg.jpg" width="1586" height="992" alt="짙은 초록 털실 풀숲과 빨간 열매 덩굴 테두리 위에 물뿌리개, 파랑새, 체리, 밀짚모자, 꽃무늬 찻잔, 장미 덩굴 정원 문 자수 패치. 제목 baebae's Starry Archive, personal homepage">
+    </picture>
+    <a class="d-title" href="index.html"><span class="sr-only">baebae's Starry Archive 첫 화면으로</span></a>
+    <nav class="d-menu" aria-label="메뉴">
+      <a class="dm-writings" href="writings.html"><picture><source media="(max-width: 699px)" srcset="images/site/diary/tag-writings-m.png"><img src="images/site/diary/tag-writings.png" alt="Writings"></picture></a>
+      <a class="dm-diary" href="diary.html" aria-current="page"><picture><source media="(max-width: 699px)" srcset="images/site/diary/tag-diary-m.png"><img src="images/site/diary/tag-diary.png" alt="Diary"></picture></a>
+      <a class="dm-favorites" href="favorites.html"><picture><source media="(max-width: 699px)" srcset="images/site/diary/tag-favorites-m.png"><img src="images/site/diary/tag-favorites.png" alt="Favorites"></picture></a>
+      <a class="dm-about" href="about.html"><picture><source media="(max-width: 699px)" srcset="images/site/diary/tag-about-m.png"><img src="images/site/diary/tag-about.png" alt="About"></picture></a>
+    </nav>
+
+    <main id="main" class="d-paper">
+      <h1 class="sr-only">Diary</h1>
+      <p class="page-intro">끝을 떠올리며, 오늘을 붙잡아 쓴 글들입니다.</p>
+
+      <div class="tabs" data-tabs="diary-list" role="group" aria-label="분류">
+        <button type="button" data-kind="all">All</button>
+        <button type="button" data-kind="diary">Diary</button>
+        <button type="button" data-kind="daily">Daily</button>
+      </div>
+
+      <ul class="entries" id="diary-list">
+        <li class="entry" data-kind="diary">
+          <a href="diary/love-myself.html">
+            <p class="entry-title">나를 사랑하는 방법</p>
+            <p class="entry-meta"><span class="tag">Diary</span></p>
+          </a>
+        </li>
+        <!-- 진료일기는 꼬리표를 하나 더 붙인다: <span class="tag">진료</span> -->
+      </ul>
+      <p class="empty" id="diary-list-empty" hidden>아직 펼쳐 둔 일기가 없어요. 곧 채워 둘게요.</p>
+    </main>
+  </div>
+
+  <script src="js/site.js"></script>
+</body>
+</html>

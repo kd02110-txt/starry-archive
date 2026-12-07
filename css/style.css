@@ -1,0 +1,858 @@
+/* baebae's Starry Archive */
+
+:root {
+  --denim: #a1adcc;
+  --denim-deep: #3f5a96;
+  --navy: #2b3f73;
+  --paper: #fbf5e8;
+  --paper-edge: #efe3c8;
+  --ink: #4a3a32;
+  --ink-soft: #7a6a5e;
+  --berry: #c9586a;
+  --pink: #f4c9d3;
+  --gold: #d9a93a;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  background: var(--denim);
+  color: var(--ink);
+  font-family: "MaruBuri", "Gowun Batang", "Noto Serif KR", serif;
+  line-height: 1.8;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+a { color: inherit; }
+
+img { max-width: 100%; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+.skip-link {
+  position: absolute; left: -9999px; top: 0;
+  background: var(--paper); padding: 8px 12px; border-radius: 8px; z-index: 200;
+}
+.skip-link:focus { left: 12px; top: 12px; }
+
+/* ---------- 첫 화면 ---------- */
+
+.stage { position: relative; margin: 0 auto; }
+.bg, .bg img { display: block; width: 100%; height: auto; }
+
+.menu a { display: block; transition: transform .2s ease, filter .2s ease; }
+.menu a:hover, .menu a:focus-visible {
+  transform: translateY(-3px);
+  filter: brightness(1.05) drop-shadow(0 4px 6px rgba(40, 55, 100, .25));
+}
+.menu a:focus-visible { outline: 3px solid #fff7dc; outline-offset: 2px; border-radius: 999px; }
+.menu img { display: block; width: 100%; height: auto; }
+
+/* 다이어리 위 노란 별 = 인스타그램 버튼. 가끔 반짝여서 누를 수 있다는 걸 알려 줌 */
+.star-insta { position: absolute; display: block; z-index: 2; }
+.star-insta img {
+  display: block; width: 100%; height: auto;
+  transition: transform .25s ease, filter .25s ease;
+  animation: star-twinkle 4s ease-in-out infinite;
+}
+.star-insta:hover img, .star-insta:focus-visible img {
+  animation: none;
+  transform: translateY(-4px) scale(1.06) rotate(-4deg);
+  filter: drop-shadow(0 0 10px rgba(255, 226, 140, .95)) drop-shadow(0 6px 8px rgba(80, 60, 20, .3));
+}
+.star-insta:focus-visible { outline: none; }
+.star-label {
+  position: absolute; left: 50%; top: 92%;
+  transform: translate(-50%, 0);
+  font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 600;
+  font-size: clamp(.8rem, 1.3vw, 1.05rem); line-height: 1.5;
+  padding: 0 10px; border-radius: 999px;
+  background: rgba(255, 247, 220, .95); color: var(--navy);
+  white-space: nowrap; pointer-events: none;
+  opacity: 0; transition: opacity .2s ease;
+}
+.star-insta:hover .star-label, .star-insta:focus-visible .star-label { opacity: 1; }
+@keyframes star-twinkle {
+  0%, 70%, 100% { filter: drop-shadow(0 0 0 rgba(255, 226, 140, 0)); }
+  82% { filter: drop-shadow(0 0 9px rgba(255, 226, 140, .95)) brightness(1.06); }
+}
+@media (prefers-reduced-motion: reduce) { .star-insta img { animation: none; } }
+
+/* 노란 별 안내 문구: 휴대폰에서만, 메뉴 버튼 아래 레이스 사이 */
+.star-hint { display: none; }
+@media (max-width: 699px) {
+  .star-hint {
+    display: block;
+    position: absolute;
+    left: calc(220 / 980 * 100%);
+    top: calc(1270 / 1420 * 100%);
+    width: calc(540 / 980 * 100%);
+    height: auto;
+    pointer-events: none;
+    filter: drop-shadow(0 3px 3px rgba(40, 55, 100, .22));
+  }
+}
+
+/* 컴퓨터: 시안 자리 그대로, 화면 높이 안에 다 들어오게 */
+@media (min-width: 700px) {
+  .star-insta { left: calc(745 / 1447 * 100%); top: calc(368 / 1087 * 100%); width: calc(185 / 1447 * 100%); }
+  .stage { width: min(100%, 1180px, calc(100vh * 1447 / 1087)); }
+  .menu a { position: absolute; }
+  .m-writings  { left: calc(152 / 1447 * 100%);  top: calc(860 / 1087 * 100%); width: calc(290 / 1447 * 100%); }
+  .m-diary     { left: calc(449 / 1447 * 100%);  top: calc(860 / 1087 * 100%); width: calc(277 / 1447 * 100%); }
+  .m-favorites { left: calc(735 / 1447 * 100%);  top: calc(860 / 1087 * 100%); width: calc(279 / 1447 * 100%); }
+  .m-about     { left: calc(1021 / 1447 * 100%); top: calc(860 / 1087 * 100%); width: calc(274 / 1447 * 100%); }
+}
+
+/* 휴대폰: 아래로 늘린 휴대폰용 그림(980x1420) 안, 금색 테두리 안쪽에 버튼 2x2 */
+@media (max-width: 699px) {
+  .stage { width: 100%; }
+  .menu a { position: absolute; }
+  .star-insta { left: calc(530 / 980 * 100%); top: calc(368 / 1420 * 100%); width: calc(185 / 980 * 100%); }
+  .m-writings  { left: calc(66 / 980 * 100%);  top: calc(895 / 1420 * 100%);  width: calc(419 / 980 * 100%); }
+  .m-diary     { left: calc(505 / 980 * 100%); top: calc(895 / 1420 * 100%);  width: calc(400 / 980 * 100%); }
+  .m-favorites { left: calc(74 / 980 * 100%);  top: calc(1093 / 1420 * 100%); width: calc(403 / 980 * 100%); }
+  .m-about     { left: calc(507 / 980 * 100%); top: calc(1093 / 1420 * 100%); width: calc(396 / 980 * 100%); }
+}
+
+/* ---------- 안쪽 페이지: 메인 그림의 데님, 금박 테두리, 레이스, 별, 천 버튼을 그대로 ---------- */
+
+body.inner {
+  background: #a3b3dc url("../images/site/denim-tile.jpg") repeat;
+  background-size: 360px auto;
+}
+
+/* 금박 테두리 + 모서리 장식 */
+.frame {
+  --k: .9;
+  position: relative;
+  flex: 1;
+  margin: 12px;
+  min-height: calc(100vh - 24px);
+  border: 2px solid #d7a748;
+  box-shadow: inset 0 0 0 1px rgba(255, 236, 190, .45), 0 0 0 1px rgba(120, 80, 20, .15);
+  display: flex; flex-direction: column;
+  padding: 26px 0 0;
+}
+.corner { position: absolute; z-index: 3; pointer-events: none; height: auto; max-width: none; }
+.c-tl { width: calc(300px * var(--k)); left: calc(-1px - 11px * var(--k)); top: calc(-1px - 20px * var(--k)); }
+.c-br { width: calc(290px * var(--k)); right: calc(-1px - 11px * var(--k)); bottom: calc(-1px - 21px * var(--k)); }
+.c-bl { width: calc(100px * var(--k)); left: calc(-1px - 11px * var(--k)); bottom: calc(-1px - 21px * var(--k)); }
+.c-tr { width: calc(100px * var(--k)); right: calc(-1px - 11px * var(--k)); top: calc(-1px - 21px * var(--k)); transform: rotate(180deg); }
+
+/* 흩어진 금색 별 */
+.deco { position: absolute; z-index: 0; pointer-events: none; height: auto; filter: drop-shadow(1px 2px 1px rgba(30, 45, 90, .25)); }
+.d1 { width: 34px; left: 7%;  top: 230px; transform: rotate(-8deg); }
+.d2 { width: 28px; right: 8%; top: 200px; transform: rotate(10deg); }
+.d3 { width: 24px; left: 4%;  top: 52%; }
+.d4 { width: 30px; right: 4%; top: 64%; transform: rotate(-12deg); }
+.d5 { width: 22px; left: 9%;  bottom: 90px; transform: rotate(14deg); }
+.d6 { width: 26px; right: 12%; bottom: 110px; }
+
+/* 머리: 메인의 제목 + personal homepage 리본, 그 아래 천 버튼 */
+.site-header { position: relative; z-index: 2; text-align: center; padding: 0 16px; }
+.site-title { display: inline-block; width: min(400px, 74%); }
+.site-title img { display: block; width: 100%; height: auto; transition: transform .2s ease; }
+.site-title:hover img, .site-title:focus-visible img { transform: translateY(-2px); }
+
+.site-nav ul {
+  list-style: none;
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 10px;
+  margin: 10px auto 0; max-width: 720px;
+}
+.site-nav li { width: 160px; }
+.site-nav a { display: block; transition: transform .2s ease, filter .2s ease; }
+.site-nav img { display: block; width: 100%; height: auto; }
+.site-nav a:hover, .site-nav a:focus-visible {
+  transform: translateY(-3px);
+  filter: brightness(1.05) drop-shadow(0 4px 6px rgba(40, 55, 100, .25));
+}
+.site-nav a[aria-current="page"] {
+  transform: translateY(-3px);
+  filter: drop-shadow(0 0 7px rgba(255, 230, 150, .95)) drop-shadow(0 3px 4px rgba(40, 55, 100, .25));
+}
+.site-nav a:focus-visible { outline: 3px solid #fff7dc; outline-offset: 2px; border-radius: 999px; }
+
+/* 본문: 다이어리처럼 데님 표지 안의 크림색 속지 */
+.cover {
+  position: relative; z-index: 1;
+  width: min(100% - 48px, 780px);
+  margin: 26px auto 0;
+  padding: 14px;
+  border-radius: 26px;
+  background: #3f5c9b url("../images/site/denim-tile.jpg") repeat;
+  background-size: 240px auto;
+  background-blend-mode: multiply;
+  box-shadow: 0 12px 26px rgba(30, 45, 90, .35);
+}
+.cover::before { /* 표지 가장자리 크림색 바느질 */
+  content: ""; position: absolute; inset: 6px;
+  border: 2px dashed rgba(250, 228, 184, .95);
+  border-radius: 21px; pointer-events: none;
+}
+.paper {
+  position: relative;
+  background: #fbf4e6;
+  background-image: radial-gradient(rgba(190, 160, 120, .07) 1px, transparent 1.4px);
+  background-size: 7px 7px;
+  border-radius: 14px;
+  padding: clamp(26px, 6vw, 48px) clamp(20px, 6vw, 56px);
+  box-shadow: 0 0 0 4px #f5d2d6, 0 0 0 7px #fbf0dc; /* 분홍·크림 속지 겹 */
+}
+.paper::after { /* 속지의 파란 바느질 */
+  content: ""; position: absolute; inset: 10px;
+  border: 2px dashed rgba(92, 122, 190, .4);
+  border-radius: 9px; pointer-events: none;
+}
+.paper > * { position: relative; z-index: 1; }
+
+@media (max-width: 699px) {
+  .frame { --k: .42; margin: 6px; min-height: calc(100vh - 12px); padding-top: 30px; }
+  .site-title { width: min(300px, 72%); }
+  .site-nav ul { max-width: 340px; gap: 4px 8px; }
+  .site-nav li { width: calc(50% - 4px); }
+  .cover { width: calc(100% - 20px); margin-top: 18px; padding: 10px; border-radius: 20px; }
+  .cover::before { inset: 4px; border-radius: 17px; }
+  .paper { padding: 28px 20px; }
+  .paper::after { inset: 7px; }
+  .d1 { width: 22px; left: 3%; top: 120px; }
+  .d2 { width: 20px; right: 3%; top: 96px; }
+  .d3, .d4 { display: none; }
+  .d5 { left: 22%; bottom: 28px; width: 16px; }
+  .d6 { right: 26%; bottom: 40px; width: 18px; }
+}
+
+.page-title {
+  font-family: "Cormorant Garamond", serif;
+  font-style: italic; font-weight: 600;
+  font-size: clamp(2rem, 7vw, 2.6rem);
+  line-height: 1.2;
+  color: var(--navy);
+  text-align: center;
+  word-break: keep-all;
+}
+.page-intro {
+  text-align: center;
+  color: var(--ink-soft);
+  margin-top: 8px;
+  word-break: keep-all;
+}
+
+/* 탭 */
+.tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 26px 0 20px; }
+.tabs button {
+  font: inherit;
+  font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 600; font-size: 1.05rem;
+  padding: 2px 16px;
+  border-radius: 999px;
+  border: 2px dashed #d9c7a4;
+  background: #fffaf0;
+  color: var(--ink-soft);
+  box-shadow: 0 2px 0 rgba(150, 120, 80, .18);
+  cursor: pointer;
+  transition: transform .2s ease;
+}
+.tabs button:hover { transform: translateY(-2px); }
+/* 고른 탭: Diary 버튼 같은 분홍 깅엄 체크 */
+.tabs button[aria-pressed="true"] {
+  color: #5a2f2c; border-color: #e7a2b0;
+  background:
+    repeating-linear-gradient(0deg, rgba(236, 150, 170, .38) 0 6px, transparent 6px 12px),
+    repeating-linear-gradient(90deg, rgba(236, 150, 170, .38) 0 6px, transparent 6px 12px),
+    #fff4f4;
+}
+
+/* 글 목록 */
+.entries { list-style: none; display: grid; gap: 12px; }
+.entry a {
+  display: block;
+  text-decoration: none;
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: #fffdf7;
+  border: 2px dashed #e2b9c2;
+  box-shadow: 0 3px 0 rgba(150, 120, 80, .15);
+  transition: transform .2s ease, border-color .2s ease;
+}
+.entry a:hover, .entry a:focus-visible { transform: translateY(-2px); border-color: var(--gold); }
+.entry-title { font-family: "Song Myung", "Noto Serif KR", serif; font-size: 1.2rem; font-weight: 400; color: var(--ink); }
+.entry-title::before { content: "★ "; color: var(--gold); }
+.entry-meta { font-size: .85rem; color: var(--ink-soft); margin-top: 2px; }
+.tag {
+  display: inline-block; font-size: .75rem; line-height: 1.6;
+  padding: 0 8px; border-radius: 999px;
+  background: #e5ecf8; color: var(--navy); margin-right: 4px;
+}
+
+.empty { text-align: center; color: var(--ink-soft); padding: 28px 0 8px; word-break: keep-all; }
+
+/* Favorites 카드 */
+.fav-grid { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+.fav-card {
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: #fffdf7;
+  border: 2px dashed #b9c6e4;
+  box-shadow: 0 3px 0 rgba(150, 120, 80, .15);
+}
+.fav-kind { font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 600; color: var(--berry); }
+.fav-name { font-family: "Song Myung", "Noto Serif KR", serif; font-size: 1.12rem; font-weight: 400; margin-top: 2px; word-break: keep-all; }
+.fav-by { font-size: .9rem; color: var(--ink-soft); }
+
+/* About */
+.about-name { text-align: center; margin-top: 6px; color: var(--ink-soft); }
+.about-block { margin-top: 30px; }
+.about-block h2 {
+  font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 600;
+  font-size: 1.35rem; color: var(--navy);
+  margin-bottom: 6px;
+}
+.about-block h2::before { content: "★ "; font-style: normal; font-size: .8em; color: var(--gold); }
+.about-block p { word-break: keep-all; }
+.about-block ul { list-style: none; }
+.about-block li { word-break: keep-all; }
+.more-link { display: inline-block; margin-top: 6px; font-size: .9rem; color: var(--berry); }
+
+/* 게시글 */
+article > .page-title { font-family: "Song Myung", "Noto Serif KR", serif; font-style: normal; font-weight: 400; }
+.post-meta { text-align: center; margin-top: 10px; }
+.post-body { margin-top: 28px; word-break: keep-all; }
+.post-body ul { list-style: none; display: grid; gap: 4px; }
+.post-body li { padding-left: 1em; text-indent: -1em; }
+.post-body li::before { content: "·"; display: inline-block; width: 1em; text-indent: 0; color: var(--gold); font-weight: 700; }
+.back-link { display: inline-block; margin-top: 32px; color: var(--berry); }
+
+/* ---------- 맨 아래: 노란 별 인스타그램 ---------- */
+
+.site-footer {
+  position: relative; z-index: 2;
+  margin-top: auto;
+  padding: 30px 0 44px;
+  display: flex; justify-content: center;
+}
+.sns-star { display: grid; justify-items: center; text-decoration: none; }
+.sns-star img {
+  display: block; width: 64px; height: auto;
+  transition: transform .25s ease, filter .25s ease;
+  animation: star-twinkle 4s ease-in-out infinite;
+}
+.sns-star span {
+  font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 600;
+  font-size: .95rem; line-height: 1.4; color: var(--navy);
+  background: rgba(255, 247, 220, .9); padding: 0 10px; border-radius: 999px; margin-top: 2px;
+}
+.sns-star:hover img, .sns-star:focus-visible img {
+  animation: none;
+  transform: translateY(-4px) scale(1.06) rotate(-4deg);
+  filter: drop-shadow(0 0 10px rgba(255, 226, 140, .95));
+}
+@media (prefers-reduced-motion: reduce) { .sns-star img { animation: none; } }
+
+/* ---------- 별 커서 ---------- */
+
+@media (hover: hover) and (pointer: fine) {
+  html, a, button { cursor: url("../images/site/star-cursor-32.png") 16 16, auto; }
+}
+
+/* ---------- 반짝이 ---------- */
+
+.sparkle {
+  position: fixed; left: 0; top: 0; pointer-events: none; z-index: 50;
+  width: var(--s); height: var(--s);
+  margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
+  animation: sparkle-fall .75s ease-out forwards;
+}
+.sparkle svg { display: block; width: 100%; height: 100%; filter: drop-shadow(0 0 2px rgba(255, 236, 170, .9)); }
+@keyframes sparkle-fall {
+  0%   { opacity: 1; transform: translate(0, 0) scale(1) rotate(0deg); }
+  100% { opacity: 0; transform: translate(var(--dx), 22px) scale(.3) rotate(var(--rot)); }
+}
+
+/* ---------- 케이크 로딩 (첫 화면) ---------- */
+
+.intro {
+  position: fixed; inset: 0; z-index: 100;
+  display: grid; place-items: center;
+  background: var(--denim);
+  transition: opacity .5s ease;
+}
+.intro img { width: min(60vw, 300px); height: auto; border-radius: 18px; box-shadow: 0 8px 24px rgba(40, 55, 100, .25); }
+.intro.hide { opacity: 0; pointer-events: none; }
+.intro[hidden] { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+
+/* ================================================================
+   Writings: 빈티지·앤티크 서재
+   민트 리넨(별 박음질) + 금색 자 눈금 테두리 + 은 명판 메뉴
+   + 동판화 액자 속 크림색 노트 종이 + 화면 곳곳의 자수 패치
+   ================================================================ */
+
+body.writings {
+  --w-ink: #3e3226;
+  --w-ink-soft: #7a6852;
+  --w-brown: #7b5e3f;
+  --w-line: rgba(123, 94, 63, .28);
+  --w-body-font: "MaruBuri", "Noto Serif KR", serif;
+  --w-title-font: "Song Myung", "Noto Serif KR", serif;
+  background: #a9c5bb url("../images/site/writings/linen-tile.jpg") repeat;
+  background-size: 520px auto;
+  color: var(--w-ink);
+  font-family: var(--w-body-font);
+}
+
+/* 테두리: 금색 자 눈금 띠 (ChatGPT 그림을 늘려 씀) */
+.writings .frame { border: 0; box-shadow: none; padding-bottom: 70px; }
+.writings .frame::before {
+  content: ""; position: absolute; inset: 0; z-index: 4; pointer-events: none;
+  border: 72px solid transparent;
+  border-image: url("../images/site/writings/frame.png") 124 / 72px round;
+  filter: drop-shadow(0 2px 2px rgba(60, 45, 10, .3));
+}
+.writings .c-tl { z-index: 5; }
+.writings .rivet { display: block; position: absolute; z-index: 5; width: 24px; height: auto; pointer-events: none; }
+.writings .r-top    { top: -1px;    left: calc(50% - 12px); }
+.writings .r-bottom { bottom: -1px; left: calc(50% - 12px); }
+.writings .r-left   { left: -1px;   top: calc(50% - 12px); }
+.writings .r-right  { right: -1px;  top: calc(50% - 12px); }
+
+/* 메뉴: 은 세공 명판 */
+.writings .site-header { z-index: 3; }
+.writings .site-nav ul { gap: 4px 14px; max-width: 820px; }
+.writings .site-nav li { width: 176px; }
+.writings .site-nav img { filter: drop-shadow(0 3px 3px rgba(50, 60, 55, .25)); }
+.writings .site-nav a:hover, .writings .site-nav a:focus-visible {
+  filter: brightness(1.04) drop-shadow(0 4px 5px rgba(40, 60, 50, .2));
+}
+.writings .site-nav a[aria-current="page"] {
+  filter: drop-shadow(0 0 8px rgba(255, 238, 180, 1)) drop-shadow(0 0 3px rgba(255, 230, 160, .9));
+}
+
+/* 본문 칸: 동판화 액자 속 노트 종이 */
+.writings .cover {
+  background: none; box-shadow: none; padding: 0; border-radius: 0;
+  margin-top: 54px; z-index: 2;
+}
+.writings .cover::before { display: none; }
+.writings .paper {
+  background-color: #fbf5e6;
+  background-image:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, .7), transparent 60%),
+    radial-gradient(rgba(150, 120, 80, .06) 1px, transparent 1.4px);
+  background-size: auto, 6px 6px;
+  border-radius: 4px;
+  padding: clamp(62px, 9vw, 78px) clamp(22px, 7vw, 64px) clamp(52px, 8vw, 66px);
+  box-shadow:
+    0 0 0 1px #c9b48a,
+    0 0 0 6px #fbf5e6,
+    0 0 0 7px var(--w-brown),
+    0 0 0 9px #fbf5e6,
+    0 0 0 10px #c9b48a,
+    0 14px 30px rgba(40, 70, 60, .28);
+}
+.writings .paper::after { inset: 12px; border: 1px solid var(--w-line); border-radius: 2px; }
+.crest, .rivet { display: none; }
+.writings .crest {
+  display: block; position: absolute; z-index: 2; left: 50%; transform: translateX(-50%);
+  height: auto; pointer-events: none;
+  filter: drop-shadow(0 2px 2px rgba(60, 45, 25, .2));
+}
+.writings .crest-top { top: -52px; width: min(76%, 520px); }
+.writings .crest-bottom { bottom: -22px; width: min(46%, 300px); }
+
+.writings .page-intro {
+  font-family: var(--w-body-font);
+  color: var(--w-ink-soft); margin-top: 0; font-size: 1.02rem; letter-spacing: -.01em;
+}
+
+/* 분류 탭: 옛 서랍장의 황동 라벨 홀더 (가운데 종이 카드에 글씨) */
+.writings .tabs { gap: 10px; margin: 22px 0 28px; }
+.writings .tabs button {
+  position: relative;
+  width: 146px; aspect-ratio: 420 / 110;
+  padding: 0 0 1px; border: 0; border-radius: 0; box-shadow: none;
+  background: url(../images/site/writings/tab.png) center / 100% 100% no-repeat;
+  font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 600;
+  font-size: 1.08rem; letter-spacing: .03em; line-height: 1;
+  color: #8a7155;
+  filter: drop-shadow(0 2px 2px rgba(90, 70, 40, .18));
+  transition: transform .2s ease, filter .2s ease;
+}
+.writings .tabs button::before, .writings .tabs button::after { content: none; }
+.writings .tabs button:hover { transform: translateY(-2px); filter: drop-shadow(0 3px 3px rgba(90, 70, 40, .22)); }
+.writings .tabs button[aria-pressed="true"] {
+  color: #4a3420;
+  transform: none;
+  filter: drop-shadow(0 0 6px rgba(255, 238, 180, 1)) drop-shadow(0 0 2px rgba(255, 230, 160, .9));
+}
+
+/* 글 목록: 노트 줄 위에 금색 별 */
+.writings .entries { gap: 0; border-top: 1px solid var(--w-line); }
+.writings .entry a {
+  display: grid; grid-template-columns: 22px 1fr; column-gap: 8px;
+  background: none; border: 0; border-bottom: 1px solid var(--w-line);
+  border-radius: 0; box-shadow: none; padding: 16px 6px;
+}
+.writings .entry a:hover, .writings .entry a:focus-visible { transform: none; background: rgba(233, 214, 170, .18); }
+.writings .entry-title { grid-column: 2; font-family: var(--w-title-font); font-weight: 400; font-size: 1.25rem; color: var(--w-ink); }
+.writings .entry-title::before { content: "✶"; position: absolute; margin-left: -28px; color: #c99a3c; }
+.writings .entry-meta { grid-column: 2; }
+.writings .tag { background: none; border: 1px solid var(--w-line); color: var(--w-ink-soft); font-family: "Cormorant Garamond", serif; font-style: italic; font-size: .85rem; }
+.writings .empty {
+  font-family: var(--w-body-font); color: var(--w-ink-soft);
+  padding: 34px 0 6px;
+  background: linear-gradient(var(--w-line), var(--w-line)) 50% 0 / 100% 1px no-repeat;
+}
+.writings .empty::before { content: "✶"; display: block; color: #c99a3c; margin-bottom: 6px; }
+
+/* 화면 곳곳의 자수 패치 */
+.patches { display: none; }
+.writings .patches { display: block; position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.writings .pt { position: absolute; z-index: 1; height: auto; filter: drop-shadow(0 4px 4px rgba(40, 60, 50, .22)); }
+
+/* 노트북·컴퓨터: 메인처럼 글 칸 양옆을 크고 작은 패치로 채우되 글 칸은 가리지 않게 (글 칸 690px 고정) */
+@media (min-width: 1100px) {
+  .writings .cover { width: min(100% - 48px, 690px); }
+  /* 왼쪽 */
+  .writings .pt-quill  { right: calc(50% + 376px); width: min(250px, calc(50% - 404px)); top: 28px; transform: rotate(-8deg); }
+  .writings .pt-lily   { left: 22px; width: min(290px, calc(50% - 379px)); bottom: 26px; }
+  .writings .pt-hourglass { left: min(74px, calc(50% - 500px)); width: min(108px, calc(50% - 450px)); top: 292px; transform: rotate(-6deg); }
+  /* 오른쪽 위: Archive 글자 옆에서 지구본 위까지 완만하게 휘어 내려오는 보라색 덩굴 */
+  .writings .pt-violet { right: 40px; top: 36px; width: min(380px, calc(50% - 250px)); }
+  /* 오른쪽 */
+  .writings .pt-globe  { left: calc(50% + 357px); width: min(266px, calc(50% - 397px)); top: 296px; }
+  .writings .pt-key    { left: calc(50% + 382px); width: min(180px, calc(50% - 426px)); bottom: 56px; transform: rotate(-28deg); }
+}
+
+/* 태블릿·좁은 노트북: 제목 양옆과 아래 */
+@media (min-width: 700px) and (max-width: 1099px) {
+  .writings .pt { display: none; }
+  .writings .cover { width: calc(100% - 110px); }
+  .writings .frame { padding-bottom: 160px; }
+  .writings .pt-quill { display: block; width: 150px; left: 4%; top: 46px; transform: rotate(-4deg); }
+  .writings .pt-lily  { display: block; width: 104px; right: 5%; top: 40px; transform: rotate(5deg); }
+  .writings .pt-key   { display: block; width: 130px; left: 8%; bottom: 40px; transform: rotate(-20deg); }
+  .writings .pt-globe { display: block; width: 110px; right: 8%; bottom: 30px; }
+}
+
+/* 휴대폰 */
+@media (max-width: 699px) {
+  .writings .frame { padding-bottom: 120px; }
+  .writings .frame::before { border-width: 46px; border-image-width: 46px; }
+  .writings .rivet { width: 16px; }
+  .writings .r-top, .writings .r-bottom { left: calc(50% - 8px); }
+  .writings .r-left, .writings .r-right { top: calc(50% - 8px); }
+  .writings .site-nav ul { max-width: 340px; gap: 2px 6px; }
+  .writings .site-nav li { width: calc(50% - 3px); }
+  .writings .cover { width: calc(100% - 40px); margin-top: 40px; }
+  .writings .crest-top { top: -33px; width: 86%; }
+  .writings .crest-bottom { bottom: -14px; width: 56%; }
+  .writings .paper { padding: 46px 20px 44px; }
+  .writings .paper::after { inset: 9px; }
+  .writings .tabs { gap: 6px; }
+  .writings .tabs button { width: calc((100% - 12px) / 3); max-width: 120px; font-size: .92rem; }
+  .writings .pt { display: none; }
+  .writings .frame { padding-bottom: 200px; }
+  .writings .pt-quill     { display: block; width: 116px; left: 6%; bottom: 92px; transform: rotate(-4deg); }
+  .writings .pt-globe     { display: block; width: 76px; left: calc(50% - 30px); bottom: 98px; }
+  .writings .pt-key       { display: block; width: 88px; right: 7%; bottom: 112px; transform: rotate(-20deg); }
+  .writings .pt-lily      { display: block; width: 64px; left: 24%; bottom: 26px; transform: rotate(5deg); }
+}
+@media (max-width: 359px) {
+  .writings .pt-quill { width: 92px; left: 5%; }
+  .writings .pt-globe { width: 62px; left: calc(50% - 20px); }
+  .writings .pt-key { width: 74px; right: 5%; }
+  .writings .tabs { gap: 6px; }
+  .writings .tabs button { font-size: .84rem; }
+}
+
+/* 휴대폰: 황동 라벨 탭이 작아도 손가락으로 누르기 쉽게 보이지 않는 누름 영역을 넓힘 */
+@media (max-width: 699px) {
+  .writings .tabs button::after { content: ""; position: absolute; inset: -10px -3px; }
+}
+
+/* ================================================================
+   Diary: 목가적인 여름 정원
+   ChatGPT 최종 시안 그림(bg.jpg, 휴대폰은 bg-mobile.jpg)을 통째로 깔고,
+   메뉴·제목 자리에 보이지 않는 버튼, 그림 속 종이 자리에 실제 글을 얹는다.
+   ================================================================ */
+
+body.diary-page {
+  margin: 0; min-height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+  background: #1c3519 url("../images/site/diary/garden-tile.jpg") repeat;
+  background-size: 440px auto;
+  color: #34301f;
+  font-family: "MaruBuri", "Noto Serif KR", serif;
+}
+.dstage {
+  position: relative; margin: 0 auto;
+  width: min(100vw, calc(100vh * 1586 / 992));
+  aspect-ratio: 1586 / 992;
+  box-shadow: 0 0 40px rgba(0, 0, 0, .45);
+}
+.dbg, .dbg img { display: block; width: 100%; height: 100%; }
+
+/* 그림 속 제목·메뉴 자리 (보이지 않는 버튼) */
+.d-title, .d-menu a { position: absolute; display: block; }
+.d-title { left: 36.2%; top: 1%; width: 27%; height: 19%; border-radius: 999px; }
+/* 메뉴 꼬리표: 시안에서 오려 낸 조각을 원래 자리에 그대로 얹고, 마우스를 올리면 살짝 들린다 */
+.dm-writings  { left: 19.672%; top: 19.960%; width: 15.385%; }
+.dm-diary     { left: 35.057%; top: 19.556%; width: 15.511%; }
+.dm-favorites { left: 50.441%; top: 19.960%; width: 14.754%; }
+.dm-about     { left: 65.322%; top: 19.960%; width: 14.880%; }
+.d-menu picture, .d-menu img { display: block; width: 100%; height: auto; }
+.d-menu a { transition: transform .2s ease, filter .2s ease; }
+.d-menu a:hover, .d-menu a:focus-visible {
+  transform: translateY(-3px);
+  filter: brightness(1.05) drop-shadow(0 4px 5px rgba(20, 35, 10, .45));
+}
+.d-menu a:focus-visible { outline: 3px solid #f6e7b8; outline-offset: 2px; border-radius: 999px; }
+.d-title { transition: background-color .2s ease, box-shadow .2s ease; }
+.d-title:hover { background: rgba(255, 245, 215, .12); box-shadow: 0 0 14px rgba(255, 240, 200, .35); }
+.d-title:focus-visible { outline: 3px solid #f6e7b8; outline-offset: 2px; }
+
+/* 그림 속 찢은 종이 자리에 글 (넘치면 종이 안에서 스크롤) */
+.d-paper {
+  position: absolute; left: 26.2%; top: 37%; width: 44.8%; height: 49%;
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 2.2em), transparent);
+          mask-image: linear-gradient(to bottom, #000 calc(100% - 2.2em), transparent);
+  overflow-y: auto; overscroll-behavior: contain;
+  padding: 0 1.2% 2.4em;
+  text-align: center;
+  font-size: clamp(.82rem, 1.15vw, 1.02rem);
+  scrollbar-width: thin; scrollbar-color: rgba(110, 120, 60, .45) transparent;
+}
+.d-paper .page-intro { color: #6c6447; margin: 0; font-size: 1em; }
+.d-paper .tabs { gap: 2%; margin: .9em 0 1em; }
+.d-paper .tabs button {
+  position: relative; width: 22%; max-width: 108px; aspect-ratio: 3 / 1;
+  padding: 0 0 2px; border: 0; border-radius: 0; box-shadow: none;
+  background: url("../images/site/diary/tab.png") center / 100% 100% no-repeat;
+  font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 600;
+  font-size: 1.05em; line-height: 1; color: #5a4a30;
+  filter: drop-shadow(0 2px 2px rgba(60, 50, 20, .2));
+  transition: transform .2s ease;
+}
+.d-paper .tabs button::before { content: none; }
+.d-paper .tabs button::after { content: ""; position: absolute; inset: -8px -2px; }
+.d-paper .tabs button:hover { transform: translateY(-2px); }
+.d-paper .tabs button[aria-pressed="true"] {
+  background-image: radial-gradient(ellipse 40% 36% at 50% 52%, rgba(255, 248, 234, .96) 62%, rgba(255, 248, 234, 0) 100%), url("../images/site/diary/tab-on.png");
+  background-size: 100% 100%, 100% 100%;
+  color: #3a1d12; transform: none;
+}
+.d-paper .entries { list-style: none; text-align: left; margin: 0 4%; }
+.d-paper .entry a {
+  display: block; position: relative; padding: .7em .4em .7em 1.9em;
+  background: none; border: 0; border-radius: 0; box-shadow: none;
+  border-bottom: 1px dashed rgba(90, 110, 50, .35); color: inherit; text-decoration: none;
+}
+.d-paper .entry a::before { /* 빨간 매듭 꽃 */
+  content: ""; position: absolute; left: .4em; top: 1.15em; width: .75em; height: .75em; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #e3675a, #b8352b 60%, #7e1f18);
+}
+.d-paper .entry a:hover, .d-paper .entry a:focus-visible { background: rgba(150, 170, 90, .12); transform: none; }
+.d-paper .entry-title { font-family: "Song Myung", serif; font-weight: 400; font-size: 1.25em; color: #34301f; }
+.d-paper .entry-title::before { content: none; }
+.d-paper .entry-meta { margin-top: .2em; }
+.d-paper .tag { background: none; border: 1px solid rgba(90, 110, 50, .35); color: #4d6a2c; font-family: "Cormorant Garamond", serif; font-style: italic; font-size: .85em; }
+.d-paper .empty { color: #6c6447; }
+
+/* 일기 글 화면 */
+.d-paper article > .page-title { font-family: "Song Myung", serif; font-style: normal; font-weight: 400; font-size: 1.7em; color: #34301f; margin-top: .2em; }
+.d-paper .post-meta { margin-top: .3em; }
+.d-paper .post-body { text-align: left; margin: 1.2em 5% 0; }
+.d-paper .post-body li::before { color: #b8352b; }
+.d-paper .back-link { display: inline-block; margin: 1.4em 0 .4em; color: #4d6a2c; font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 600; font-size: 1.1em; }
+
+/* 휴대폰: 세로 시안 그림 */
+@media (max-width: 699px) {
+  body.diary-page { display: block; background: #1c3519; }
+  .dstage { width: 100vw; aspect-ratio: 863 / 1822; box-shadow: none; }
+  .d-title { left: 23%; top: 2.6%; width: 56%; height: 10.8%; }
+  .dm-writings  { left: 14.600%; top: 14.819%; width: 34.762%; }
+  .dm-diary     { left: 50.521%; top: 14.709%; width: 34.762%; }
+  .dm-favorites { left: 14.368%; top: 22.173%; width: 34.994%; }
+  .dm-about     { left: 50.753%; top: 22.173%; width: 34.531%; }
+  .d-paper { left: 9.5%; top: 32%; width: 81%; height: 30.5%; padding: 0 1% 2.2em; font-size: clamp(.78rem, 3.7vw, .95rem); }
+  .d-paper .tabs button { width: 30%; }
+}
+
+/* ================================================================
+   Writings (네 번째 버전): Diary와 같은 방식.
+   쓰던 패치·명판·글상자를 부품으로 넘겨 ChatGPT가 처음부터 다시 그린 한 장의 자수 그림
+   (v4/bg.jpg, 휴대폰 bg-mobile.jpg)을 깔고, 바깥은 같은 펠트 무늬(v4/tile.jpg)로 이어지게.
+   명판 메뉴는 그림에서 오려 낸 조각(마우스 올리면 들림), 글상자 자리에 글.
+   ================================================================ */
+body.writings-page {
+  margin: 0; min-height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+  background: #8fb39b url("../images/site/writings/v4/tile.jpg") repeat;
+  background-size: 400px auto;
+  font-family: "MaruBuri", "Noto Serif KR", serif;
+}
+.writings-page .d-title { left: 36%; top: 4.5%; width: 28%; height: 19.5%; }
+.writings-page .dm-writings  { left: 23.329%; top: 23.992%; width: 13.241%; }
+.writings-page .dm-diary     { left: 36.822%; top: 23.992%; width: 12.863%; }
+.writings-page .dm-favorites { left: 49.937%; top: 23.992%; width: 13.115%; }
+.writings-page .dm-about     { left: 63.745%; top: 23.992%; width: 13.367%; }
+.writings-page .d-menu a:hover, .writings-page .d-menu a:focus-visible {
+  filter: brightness(1.04) drop-shadow(0 4px 5px rgba(40, 60, 50, .3));
+}
+.writings-page .d-menu a[aria-current="page"] {
+  filter: drop-shadow(0 0 7px rgba(255, 238, 180, 1)) drop-shadow(0 0 2px rgba(255, 230, 160, .9));
+}
+.writings-page .w-paper { left: 25.2%; top: 45.6%; width: 48.9%; height: 38%; }
+.writings-page .w-paper .tabs { margin: .6em 0 1.2em; }
+.writings-page .w-paper .tabs button {
+  width: 30%; max-width: 146px; aspect-ratio: 420 / 110; padding: 0 0 1px;
+  background: url(../images/site/writings/tab.png) center / 100% 100% no-repeat;
+  font-size: 1.05em; color: #8a7155;
+  filter: drop-shadow(0 2px 2px rgba(90, 70, 40, .18));
+}
+.writings-page .w-paper .tabs button[aria-pressed="true"] {
+  background: url(../images/site/writings/tab.png) center / 100% 100% no-repeat;
+  color: #4a3420;
+  filter: drop-shadow(0 0 6px rgba(255, 238, 180, 1)) drop-shadow(0 0 2px rgba(255, 230, 160, .9));
+}
+.writings-page .w-paper .entries { margin: 0 4%; }
+.writings-page .w-paper .entry a::before { content: none; }
+.writings-page .w-paper .empty { padding-top: 1.4em; }
+
+@media (max-width: 699px) {
+  body.writings-page { display: block; }
+  .writings-page .dstage { aspect-ratio: 863 / 1823; }
+  .writings-page .d-title { left: 25.5%; top: 3.8%; width: 52%; height: 12.3%; }
+  .writings-page .dm-writings  { left: 15.295%; top: 16.456%; width: 32.445%; }
+  .writings-page .dm-diary     { left: 52.375%; top: 16.456%; width: 32.445%; }
+  .writings-page .dm-favorites { left: 15.295%; top: 23.697%; width: 32.445%; }
+  .writings-page .dm-about     { left: 52.375%; top: 23.697%; width: 32.445%; }
+  .writings-page .w-paper { left: 8.7%; top: 36.6%; width: 82.7%; height: 27.3%; }
+}
+
+/* ================================================================
+   Favorites: 반짝이 보물 상자 (Diary·Writings와 같은 방식)
+   분홍 벨벳 보석함 그림(favorites/bg.jpg, 휴대폰 bg-mobile.jpg)을 깔고,
+   바깥은 같은 분홍 펠트 무늬(favorites/tile.jpg). 구름 모양 메뉴는 그림에서 오려 낸 조각.
+   ================================================================ */
+body.favorites-page {
+  margin: 0; min-height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+  background: #e9a595 url("../images/site/favorites/tile.jpg") repeat;
+  background-size: 400px auto;
+  color: #4a2a26;
+  font-family: "MaruBuri", "Noto Serif KR", serif;
+}
+.favorites-page .d-title { left: 34%; top: 3%; width: 32%; height: 15%; }
+.favorites-page .dm-writings  { left: 21.375%; top: 26.512%; width: 14.502%; }
+.favorites-page .dm-diary     { left: 35.876%; top: 26.512%; width: 13.997%; }
+.favorites-page .dm-favorites { left: 49.433%; top: 26.512%; width: 14.817%; }
+.favorites-page .dm-about     { left: 64.250%; top: 26.512%; width: 14.313%; }
+.favorites-page .d-menu a:hover, .favorites-page .d-menu a:focus-visible {
+  filter: brightness(1.04) drop-shadow(0 4px 5px rgba(110, 40, 40, .3));
+}
+.favorites-page .d-menu a[aria-current="page"] {
+  filter: drop-shadow(0 0 7px rgba(255, 236, 214, 1)) drop-shadow(0 0 2px rgba(255, 226, 200, .9));
+}
+.favorites-page .d-title:hover { background: rgba(255, 240, 235, .14); box-shadow: 0 0 14px rgba(255, 235, 225, .4); }
+
+.f-paper { left: 26.6%; top: 43%; width: 42.8%; height: 38.5%; scrollbar-color: rgba(180, 100, 100, .45) transparent; }
+.f-paper .page-intro { color: #7a5450; }
+.f-paper .tabs { gap: 2%; margin: .7em 0 1.1em; flex-wrap: wrap; }
+.f-paper .tabs button {
+  width: 22%; max-width: 160px; aspect-ratio: 360 / 138; padding: 0 0 2px;
+  background: url("../images/site/favorites/tab.png") center / 100% 100% no-repeat;
+  border: 0; border-radius: 0; box-shadow: none;
+  font-size: 1.3em; line-height: 1; color: #5e3a2c;
+  filter: drop-shadow(0 2px 3px rgba(150, 70, 60, .38));
+}
+.f-paper .tabs button:hover { transform: translateY(-2px); }
+.f-paper .tabs button[aria-pressed="true"] {
+  background: url("../images/site/favorites/tab-on.png") center / 100% 100% no-repeat;
+  border: 0; box-shadow: none; color: #6e1c2a; transform: none;
+  filter: drop-shadow(0 0 6px rgba(255, 236, 214, 1)) drop-shadow(0 0 2px rgba(255, 226, 200, .9));
+}
+.f-paper .fav-grid { grid-template-columns: repeat(auto-fill, minmax(11em, 1fr)); gap: .8em; margin: 0 3%; text-align: left; }
+.f-paper .fav-card {
+  background: #fffaf4; border: 1.5px dashed #d5a95a; border-radius: 14px;
+  box-shadow: 0 2px 0 rgba(170, 100, 80, .15); padding: .8em 1em;
+}
+.f-paper .fav-kind { color: #a33a45; }
+.f-paper .fav-name { color: #3e2522; }
+.f-paper .fav-by { color: #7a5450; }
+.f-paper .empty { color: #7a5450; }
+
+@media (max-width: 699px) {
+  body.favorites-page { display: block; }
+  .favorites-page .dstage { aspect-ratio: 863 / 1822; }
+  .favorites-page .d-title { left: 24%; top: 2.5%; width: 52%; height: 9.5%; }
+  .favorites-page .dm-writings  { left: 16.107%; top: 14.105%; width: 31.750%; }
+  .favorites-page .dm-diary     { left: 52.028%; top: 14.105%; width: 31.518%; }
+  .favorites-page .dm-favorites { left: 15.875%; top: 20.692%; width: 31.981%; }
+  .favorites-page .dm-about     { left: 52.028%; top: 20.692%; width: 31.518%; }
+  .f-paper { left: 11%; top: 30.6%; width: 78%; height: 26%; }
+
+  .f-paper .tabs { gap: 1.5%; flex-wrap: nowrap; }
+  .f-paper .tabs button { width: 24%; max-width: none; font-size: 1.05em; }
+}
+
+/* ================================================================
+   About: 한밤의 별빛 밤하늘 + 창백한 푸른 점 (Diary·Writings·Favorites와 같은 방식)
+   남색 벨벳 밤하늘 그림(about/bg.jpg, 휴대폰 bg-mobile.jpg)을 깔고,
+   바깥은 같은 벨벳 무늬(about/tile.jpg). 금실 구름 메뉴는 그림에서 오려 낸 조각,
+   금테 액자 속 별자리 지도 종이 자리에 글.
+   ================================================================ */
+body.about-page {
+  margin: 0; min-height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+  background: #1c1a2e url("../images/site/about/tile.jpg") repeat;
+  background-size: 400px auto;
+  color: #2a2740;
+  font-family: "MaruBuri", "Noto Serif KR", serif;
+}
+.about-page .d-title { left: 34%; top: 1.5%; width: 30%; height: 18%; }
+.about-page .dm-writings  { left: 24.716%; top: 19.960%; width: 12.610%; }
+.about-page .dm-diary     { left: 37.327%; top: 19.960%; width: 12.610%; }
+.about-page .dm-favorites { left: 50.063%; top: 19.960%; width: 12.610%; }
+.about-page .dm-about     { left: 62.674%; top: 19.758%; width: 12.610%; }
+.about-page .d-menu a:hover, .about-page .d-menu a:focus-visible {
+  filter: brightness(1.08) drop-shadow(0 4px 6px rgba(0, 0, 0, .5));
+}
+.about-page .d-menu a[aria-current="page"] {
+  filter: drop-shadow(0 0 7px rgba(255, 226, 150, .9)) drop-shadow(0 0 2px rgba(255, 226, 150, .8));
+}
+.about-page .d-title:hover { background: rgba(255, 240, 200, .08); box-shadow: 0 0 16px rgba(255, 230, 170, .3); }
+
+.a-paper { left: 26%; top: 39.3%; width: 48.5%; height: 44.4%; padding: 0 2% 2.4em; scrollbar-color: rgba(150, 120, 60, .45) transparent; }
+.a-paper .about-name { font-family: "Song Myung", serif; font-size: 1.25em; color: #2a2740; margin: .2em 0 0; }
+.a-paper .about-block { margin-top: 1.1em; }
+.a-paper .about-block h2 {
+  font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 600;
+  font-size: 1.3em; color: #8a6a2a; margin-bottom: .2em;
+}
+.a-paper .about-block h2::before { content: "✦ "; font-style: normal; font-size: .75em; color: #c39a3e; }
+.a-paper .about-block p { line-height: 1.85; color: #2f2c45; }
+.a-paper .about-block li { color: #2f2c45; line-height: 1.8; }
+.a-paper .more-link { color: #3c3a78; font-size: .95em; }
+
+@media (max-width: 699px) {
+  body.about-page { display: block; }
+  .about-page .d-title { left: 22.5%; top: 1%; width: 55%; height: 10.4%; }
+  .about-page .dm-writings  { left: 19.931%; top: 11.745%; width: 28.042%; }
+  .about-page .dm-diary     { left: 52.376%; top: 11.745%; width: 27.810%; }
+  .about-page .dm-favorites { left: 19.931%; top: 17.892%; width: 28.042%; }
+  .about-page .dm-about     { left: 52.839%; top: 17.783%; width: 27.578%; }
+  .a-paper { left: 12.5%; top: 29%; width: 75%; height: 29.6%; padding: 0 3% 2.2em; }
+  .a-paper .about-name { font-size: 1.12em; }
+  .a-paper .about-block h2 { font-size: 1.15em; }
+}
