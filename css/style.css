@@ -872,3 +872,4 @@ body.about-page {
 .a-paper .faq dt::before { content: "Q. "; font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 600; }
 .a-paper .faq dd { color: #2f2c45; line-height: 1.75; margin: .15em 0 0; word-break: keep-all; }
 .a-paper .faq a { color: #3c3a78; }
+.a-paper .about-tagline { font-size: .98em; color: #5a4a2a; margin: .35em 0 0; letter-spacing: .01em; }
