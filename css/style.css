@@ -873,3 +873,14 @@ body.about-page {
 .a-paper .faq dd { color: #2f2c45; line-height: 1.75; margin: .15em 0 0; word-break: keep-all; }
 .a-paper .faq a { color: #3c3a78; }
 .a-paper .about-tagline { font-size: .98em; color: #5a4a2a; margin: .35em 0 0; letter-spacing: .01em; }
+
+/* 모든 페이지 맨 아래 안내 한 줄 (그림 바로 아래, 어떤 배경에서도 읽히게 반투명 남색 띠) */
+.site-note {
+  flex: none; align-self: center;
+  width: fit-content; max-width: 92%;
+  margin: 12px auto 16px; padding: 3px 14px;
+  border-radius: 999px; background: rgba(22, 20, 40, .5);
+  color: #fff8e6; font-size: 12px; line-height: 1.6; text-align: center;
+  font-family: "MaruBuri", "Noto Serif KR", serif; font-weight: 400;
+  text-shadow: none; word-break: keep-all;
+}

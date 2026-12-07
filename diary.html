@@ -1,7 +1,17 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<!-- Google Analytics -->
+<!-- Google Analytics (내 기기 제외: 주소 끝에 ?me=1 을 붙여 한 번 열면 그 브라우저의 방문은 세지 않음, ?me=0 으로 되돌림) -->
+<script>
+  (function () {
+    var k = 'baebae-no-ga';
+    try {
+      if (/[?&]me=1/.test(location.search)) localStorage.setItem(k, '1');
+      if (/[?&]me=0/.test(location.search)) localStorage.removeItem(k);
+      if (localStorage.getItem(k)) window['ga-disable-G-K9QM3N58M3'] = true;
+    } catch (e) {}
+  })();
+</script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-K9QM3N58M3"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -68,6 +78,8 @@
     </main>
   </div>
 
-  <script src="js/site.js"></script>
+  <p class="site-note">방문 통계를 위해 구글 애널리틱스를 씁니다.</p>
+
+<script src="js/site.js"></script>
 </body>
 </html>
