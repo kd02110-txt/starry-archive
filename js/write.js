@@ -32,7 +32,7 @@
       .replace(/"/g, '&quot;');
   }
   function inline(s) {
-    return esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+    return esc(s).replace(/\*\*\*\*/g, '').replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
   }
   function today() {
     var d = new Date();
