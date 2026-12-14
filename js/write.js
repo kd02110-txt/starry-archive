@@ -17,8 +17,11 @@
   var KEY_TOKEN = 'baebae-write-token';
   var KEY_BACKUP = 'baebae-write-backup';
 
-  var KIND_LABEL = { diary: 'Diary', daily: 'Daily', essay: 'Essay', novel: 'Novel' };
-  var SECTION_LABEL = { diary: 'Diary', writings: 'Writings' };
+  var KIND_LABEL = { diary: 'Diary', daily: 'Daily', essay: 'Essay', novel: 'Novel', books: 'Books', movies: 'Movies', things: 'Things' };
+  var SECTION_LABEL = { diary: 'Diary', writings: 'Writings', favorites: 'Favorites' };
+  // Favorites는 글마다 페이지가 없고 favorites.html 안의 카드 한 장
+  function isFav(p) { return p.section === 'favorites'; }
+  function pages(list) { return list.filter(function (p) { return !isFav(p); }); }
 
   var $ = function (id) { return document.getElementById(id); };
   var token = localStorage.getItem(KEY_TOKEN) || '';
@@ -100,7 +103,29 @@
     }
   };
 
-  function postPath(p) { return p.section + '/' + p.slug + '.html'; }
+  function postPath(p) { return isFav(p) ? 'favorites.html' : p.section + '/' + p.slug + '.html'; }
+
+  function favName(p) {
+    var t = p.title;
+    if (p.kind === 'books' && !/^『/.test(t)) return '『' + t + '』';
+    if (p.kind === 'movies' && !/^「/.test(t)) return '「' + t + '」';
+    return t;
+  }
+  function favCard(p, indent) {
+    indent = indent || '';
+    var out = [
+      '<li class="fav-card" data-kind="' + p.kind + '">',
+      '  <p class="fav-kind">' + KIND_LABEL[p.kind] + '</p>',
+      '  <h2 class="fav-name">' + esc(favName(p)) + '</h2>'
+    ];
+    if (p.by) out.push('  <p class="fav-by">' + esc(p.by) + '</p>');
+    if (p.body) out.push('  <div class="fav-note">', render(p.body, '    '), '  </div>');
+    out.push('</li>');
+    return out.join('\n').split('\n').map(function (x) { return indent + x; }).join('\n') + '\n';
+  }
+  function favListHtml(all) {
+    return sorted(all.filter(isFav)).map(function (p) { return favCard(p, '        '); }).join('');
+  }
 
   function postPage(p) {
     var c = PAGE[p.section];
@@ -222,7 +247,7 @@
   }
 
   function sitemapInner(all) {
-    return sorted(all).map(function (p) {
+    return sorted(pages(all)).map(function (p) {
       return '  <url><loc>' + SITE + postPath(p) + '</loc><lastmod>' + (p.updated || p.date) + '</lastmod></url>\n';
     }).join('');
   }
@@ -231,7 +256,7 @@
     var mark = '## 글\n';
     var i = text.indexOf(mark);
     if (i < 0) throw new Error('llms.txt에서 "## 글" 자리를 찾지 못했어요.');
-    var lines = sorted(all).map(function (p) {
+    var lines = sorted(pages(all)).map(function (p) {
       return '- [' + p.title + '](' + SITE + postPath(p) + '): ' + (p.description || autoDesc(p));
     });
     return text.slice(0, i) + mark + '\n' + lines.join('\n') + (lines.length ? '\n' : '');
@@ -398,9 +423,11 @@
   }
 
   function openEditor(p) {
-    cur = Object.assign({ section: 'diary', kind: 'diary', title: '', body: '', slug: '', date: '', description: '' }, p);
+    cur = Object.assign({ section: 'diary', kind: 'diary', title: '', body: '', slug: '', date: '', description: '', by: '' }, p);
     $('place').value = cur.section + '/' + cur.kind;
     $('title').value = cur.title;
+    $('by').value = cur.by || '';
+    placeChanged();
     $('body').value = cur.body;
     $('slug').value = cur.slug;
     $('date').value = cur.date || today();
@@ -425,7 +452,20 @@
     cur.slug = $('slug').value.trim().toLowerCase();
     cur.date = $('date').value || today();
     cur.description = $('desc').value.trim();
+    cur.by = $('by').value.trim();
+    if (isFav(cur)) { cur.slug = ''; cur.description = ''; } else cur.by = '';
     return cur;
+  }
+
+  // Favorites를 고르면 쓰는 칸을 카드에 맞게 바꾼다
+  function placeChanged() {
+    var fav = $('place').value.indexOf('favorites/') === 0;
+    $('by-wrap').hidden = !fav;
+    $('title-label').textContent = fav ? '이름 (책·영화 이름에는 『』「」가 저절로 붙어요)' : '제목';
+    $('body').placeholder = fav ? '좋아하는 이유 (비워 둬도 돼요)' : '여기에 써 주세요. 줄을 바꾸면 그대로 줄이 바뀌고, 한 줄을 비우면 문단이 나뉘어요.';
+    $('more-label').textContent = fav ? '더 보기: 날짜' : '더 보기: 글 주소, 날짜, 한 줄 설명';
+    document.querySelectorAll('.page-only').forEach(function (el) { el.hidden = fav; });
+    slugHelp();
   }
 
   function slugHelp() {
@@ -441,6 +481,10 @@
     document.querySelectorAll('[data-md]').forEach(function (b) { b.hidden = on; });
     if (on) {
       var p = readForm();
+      if (isFav(p)) {
+        $('preview').innerHTML = '<ul style="list-style:none">' + favCard(Object.assign({}, p, { title: p.title || '(이름)' })).replace('class="fav-note"', 'class="fav-note post-body"') + '</ul>';
+        return;
+      }
       $('preview').innerHTML = '<h1 class="page-title">' + esc(p.title || '(제목)') + '</h1><p class="meta"><span class="tag">' + KIND_LABEL[p.kind] +
         '</span></p><div class="post-body">' + render(p.body) + '</div>';
     }
@@ -481,7 +525,7 @@
 
   function validate(p, forPublish) {
     if (!p.title) return '제목을 써 주세요.';
-    if (forPublish && !p.body) return '본문이 비어 있어요.';
+    if (forPublish && !p.body && !isFav(p)) return '본문이 비어 있어요.';
     if (p.slug && !/^[a-z0-9][a-z0-9-]*$/.test(p.slug)) return '글 주소는 영어 소문자, 숫자, - 만 쓸 수 있어요.';
     return '';
   }
@@ -489,7 +533,7 @@
   function draftData(p) {
     return {
       postId: p.postId || null, section: p.section, kind: p.kind, title: p.title, body: p.body,
-      slug: p.slug, date: p.date, description: p.description, savedAt: new Date().toISOString()
+      slug: p.slug, date: p.date, description: p.description, by: p.by || '', savedAt: new Date().toISOString()
     };
   }
 
@@ -513,8 +557,8 @@
   function publish() {
     var p = readForm(), err = validate(p, true);
     if (err) return say(err, 'err');
-    if (!p.slug) p.slug = suggestSlug(p.section);
-    var clash = posts.find(function (x) { return x.section === p.section && x.slug === p.slug && x.id !== p.postId; });
+    if (!p.slug && !isFav(p)) p.slug = suggestSlug(p.section);
+    var clash = !isFav(p) && posts.find(function (x) { return x.section === p.section && x.slug === p.slug && x.id !== p.postId; });
     if (clash) return say('같은 주소의 글("' + clash.title + '")이 이미 있어요. 더 보기에서 글 주소를 바꿔 주세요.', 'err');
     var isUpdate = !!p.postId && posts.some(function (x) { return x.id === p.postId; });
     if (!confirm((isUpdate ? '고친 내용을 발행할까요?' : '이 글을 홈페이지에 발행할까요?') + '\n\n' + SECTION_LABEL[p.section] + ' · ' + KIND_LABEL[p.kind] + '\n' + p.title)) return;
@@ -525,16 +569,18 @@
       list = r.list;
       var old = list.find(function (x) { return x.id === p.postId; });
       post = {
-        id: old ? old.id : p.slug + '-' + Date.now().toString(36),
+        id: old ? old.id : (p.slug || p.kind) + '-' + Date.now().toString(36),
         section: p.section, kind: p.kind, slug: p.slug, title: p.title,
-        description: p.description || autoDesc(p),
+        description: isFav(p) ? '' : (p.description || autoDesc(p)),
         date: p.date, updated: today(), body: p.body
       };
-      if (old && postPath(old) !== postPath(post)) files[postPath(old)] = null;
+      if (isFav(p) && p.by) post.by = p.by;
+      // 글 페이지는 Diary·Writings만. Favorites 카드는 favorites.html 안에 있으니 그 파일을 지우면 안 된다
+      if (old && !isFav(old) && postPath(old) !== postPath(post)) files[postPath(old)] = null;
       list = list.filter(function (x) { return x.id !== post.id; }).concat([post]);
       r.json.posts = sorted(list);
       files['data/posts.json'] = JSON.stringify(r.json, null, 2) + '\n';
-      files[postPath(post)] = postPage(post);
+      if (!isFav(post)) files[postPath(post)] = postPage(post);
       return rebuild(list, files);
     }).then(function () {
       return commitFiles(SITE_REPO, files, (isUpdate ? '글 고침: ' : '글 발행: ') + post.title);
@@ -554,11 +600,12 @@
 
   // 목록·sitemap·llms.txt를 새 글 목록에 맞춰 다시 만들어 files에 넣는다
   function rebuild(list, files) {
-    return Promise.all(['diary.html', 'writings.html', 'sitemap.xml', 'llms.txt'].map(function (f) { return getFile(SITE_REPO, f); })).then(function (r) {
+    return Promise.all(['diary.html', 'writings.html', 'favorites.html', 'sitemap.xml', 'llms.txt'].map(function (f) { return getFile(SITE_REPO, f); })).then(function (r) {
       files['diary.html'] = splice(r[0].text, '<!-- posts:', '<!-- /posts -->', listHtml('diary', list), 'diary.html');
       files['writings.html'] = splice(r[1].text, '<!-- posts:', '<!-- /posts -->', listHtml('writings', list), 'writings.html');
-      files['sitemap.xml'] = splice(r[2].text, '<!-- posts -->', '<!-- /posts -->', sitemapInner(list), 'sitemap.xml');
-      files['llms.txt'] = llmsWith(r[3].text, list);
+      files['favorites.html'] = splice(r[2].text, '<!-- posts:', '<!-- /posts -->', favListHtml(list), 'favorites.html');
+      files['sitemap.xml'] = splice(r[3].text, '<!-- posts -->', '<!-- /posts -->', sitemapInner(list), 'sitemap.xml');
+      files['llms.txt'] = llmsWith(r[4].text, list);
     });
   }
 
@@ -573,7 +620,7 @@
     }).then(function (r) {
       var old = r.list.find(function (x) { return x.id === p.postId; });
       if (!old) throw new Error('발행한 글 목록에서 이 글을 찾지 못했어요.');
-      files[postPath(old)] = null;
+      if (!isFav(old)) files[postPath(old)] = null; // Favorites 카드는 favorites.html에서 빠지기만 한다
       var list = r.list.filter(function (x) { return x.id !== old.id; });
       r.json.posts = sorted(list);
       files['data/posts.json'] = JSON.stringify(r.json, null, 2) + '\n';
@@ -651,7 +698,8 @@
     $(id).addEventListener('input', backup);
   });
   $('slug').addEventListener('input', slugHelp);
-  $('place').addEventListener('change', slugHelp);
+  $('place').addEventListener('change', placeChanged);
+  $('by').addEventListener('input', backup);
   $('save-draft').addEventListener('click', saveDraft);
   $('publish').addEventListener('click', publish);
   $('unpublish').addEventListener('click', unpublish);
@@ -661,7 +709,7 @@
   });
 
   // 테스트용으로 바깥에 꺼내 둠
-  window.__write = { render: render, postPage: postPage, listHtml: listHtml, sitemapInner: sitemapInner, llmsWith: llmsWith, splice: splice };
+  window.__write = { render: render, postPage: postPage, favListHtml: favListHtml, listHtml: listHtml, sitemapInner: sitemapInner, llmsWith: llmsWith, splice: splice };
 
   if (token) refresh(); else show('v-key');
 })();

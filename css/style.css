@@ -305,6 +305,17 @@ body.inner {
 .fav-kind { font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 600; color: var(--berry); }
 .fav-name { font-family: "Song Myung", "Noto Serif KR", serif; font-size: 1.12rem; font-weight: 400; margin-top: 2px; word-break: keep-all; }
 .fav-by { font-size: .9rem; color: var(--ink-soft); }
+/* 좋아하는 이유 (글쓰기 페이지에서 씀) */
+.fav-note { margin-top: .5em; font-size: .92em; line-height: 1.7; word-break: keep-all; }
+.fav-note > * + * { margin-top: .6em; }
+.fav-note ul { list-style: none; }
+.fav-note li { padding-left: 1em; text-indent: -1em; }
+.fav-note li::before { content: "·"; display: inline-block; width: 1em; text-indent: 0; font-weight: 700; }
+.fav-note h2 { font-size: 1em; }
+.fav-note blockquote { padding-left: .8em; border-left: 2px solid currentColor; opacity: .85; }
+.fav-note hr { border: 0; text-align: center; }
+.fav-note hr::after { content: "✶ ✶ ✶"; letter-spacing: .5em; opacity: .6; }
+.fav-note strong { font-weight: 700; }
 
 /* About */
 .about-name { text-align: center; margin-top: 6px; color: var(--ink-soft); }

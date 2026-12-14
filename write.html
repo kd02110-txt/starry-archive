@@ -78,6 +78,13 @@
   .guide { font-size: .88rem; color: var(--soft); }
   .guide dt { float: left; width: 7.5em; }
   .guide dd { margin-left: 7.5em; }
+  #preview .fav-card { max-width: 320px; margin: 0 auto; background: #fff7f3; border: 1px solid #ecc9c2; border-radius: 14px; padding: 14px 16px; }
+  #preview .fav-kind { font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 600; color: #a33a45; }
+  #preview .fav-name { font-family: "Song Myung", serif; font-weight: 400; font-size: 1.15rem; margin: 2px 0 0; color: #3e2522; }
+  #preview .fav-name::before { content: none; }
+  #preview .fav-by { font-size: .9rem; color: #7a5450; }
+  .fav-note { margin-top: .5em; font-size: .92em; word-break: keep-all; }
+  .fav-note > * + * { margin-top: .6em; }
 </style>
 </head>
 <body>
@@ -122,10 +129,17 @@
       <option value="diary/daily">Diary · Daily</option>
       <option value="writings/essay">Writings · Essay</option>
       <option value="writings/novel">Writings · Novel</option>
+      <option value="favorites/books">Favorites · Books</option>
+      <option value="favorites/movies">Favorites · Movies</option>
+      <option value="favorites/things">Favorites · Things</option>
     </select>
 
-    <label for="title">제목</label>
+    <label for="title" id="title-label">제목</label>
     <input id="title" autocomplete="off">
+    <div id="by-wrap" hidden>
+      <label for="by">만든 사람 (지은이·감독 등, 없으면 비워 두세요)</label>
+      <input id="by" autocomplete="off">
+    </div>
 
     <div class="toolbar" role="group" aria-label="본문 꾸미기">
       <button type="button" data-md="h2">소제목</button>
@@ -141,14 +155,18 @@
     <div id="preview" class="card" hidden></div>
 
     <details>
-      <summary>더 보기: 글 주소, 날짜, 한 줄 설명</summary>
-      <label for="slug">글 주소 (영어 소문자·숫자·- 만)</label>
-      <input id="slug" autocomplete="off" spellcheck="false" placeholder="예: love-myself">
-      <p class="help" id="slug-help"></p>
-      <label for="date">날짜</label>
+      <summary id="more-label">더 보기: 글 주소, 날짜, 한 줄 설명</summary>
+      <div class="page-only">
+        <label for="slug">글 주소 (영어 소문자·숫자·- 만)</label>
+        <input id="slug" autocomplete="off" spellcheck="false" placeholder="예: love-myself">
+        <p class="help" id="slug-help"></p>
+      </div>
+      <label for="date">날짜 (목록에서 새 날짜가 위로 와요)</label>
       <input id="date" type="date">
-      <label for="desc">한 줄 설명 (검색·공유할 때 보여요. 비우면 본문 앞부분을 씀)</label>
-      <input id="desc" autocomplete="off">
+      <div class="page-only">
+        <label for="desc">한 줄 설명 (검색·공유할 때 보여요. 비우면 본문 앞부분을 씀)</label>
+        <input id="desc" autocomplete="off">
+      </div>
       <dl class="guide" style="margin-top:14px">
         <dt><code>## 글자</code></dt><dd>소제목</dd>
         <dt><code>- 글자</code></dt><dd>목록 한 줄</dd>
