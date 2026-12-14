@@ -23,6 +23,22 @@
   function isFav(p) { return p.section === 'favorites'; }
   function pages(list) { return list.filter(function (p) { return !isFav(p); }); }
 
+  // 사진: 본문에는 `![설명](파일 이름)` 한 줄. 발행 전에는 비공개 저장소 photos/, 발행하면 공개 저장소 images/posts/
+  // 파일 이름 = 찍어 올린 때-임의 글자-가로x세로.jpg (가로세로를 이름에 넣어 두어 페이지가 덜컥거리지 않게)
+  var PHOTO_PUBLIC = 'images/posts';
+  var PHOTO_PRIVATE = 'photos';
+  var PHOTO_NAME = /^(\d{8})-(\d{6})-[a-z0-9]{4}-(\d+)x(\d+)\.jpg$/;
+  var PHOTO_LINE = /^!\[([^\]]*)\]\(([^)\s]+)\)$/;
+  var PHOTO_MAX = 1600;
+  function photosIn(md) {
+    var names = [];
+    String(md || '').split('\n').forEach(function (l) {
+      var m = l.trim().match(PHOTO_LINE);
+      if (m && PHOTO_NAME.test(m[2]) && names.indexOf(m[2]) < 0) names.push(m[2]);
+    });
+    return names;
+  }
+
   var $ = function (id) { return document.getElementById(id); };
   var token = localStorage.getItem(KEY_TOKEN) || '';
   var posts = [];      // 발행한 글 (posts.json)
@@ -52,9 +68,11 @@
     return new TextDecoder().decode(bytes);
   }
 
-  // 본문 → HTML. 한 줄 비우면 문단, 줄바꿈은 그대로, "## " 소제목, "- " 목록, "> " 인용, "---" 구분선, **굵게**
-  function render(md, indent) {
+  // 본문 → HTML. 한 줄 비우면 문단, 줄바꿈은 그대로, "## " 소제목, "- " 목록, "> " 인용, "---" 구분선, **굵게**, ![설명](사진)
+  // photoBase: 그 페이지에서 사진 폴더까지의 길 (글 페이지 '../images/posts/', favorites.html·미리 보기 'images/posts/')
+  function render(md, indent, photoBase, preview) {
     indent = indent || '';
+    photoBase = photoBase || PHOTO_PUBLIC + '/';
     var lines = String(md || '').replace(/\r/g, '').split('\n');
     var out = [], para = [], list = [], quote = [];
     function flush() {
@@ -66,6 +84,13 @@
       var line = raw.replace(/\s+$/, '');
       var m;
       if (!line.trim()) { flush(); return; }
+      if ((m = line.trim().match(PHOTO_LINE)) && PHOTO_NAME.test(m[2])) {
+        flush();
+        var size = m[2].match(PHOTO_NAME);
+        out.push('<figure><img src="' + photoBase + m[2] + '" alt="' + esc(m[1]) + '" width="' + size[3] + '" height="' + size[4] + '" loading="lazy"' +
+          (preview ? ' data-photo="' + m[2] + '"' : '') + '></figure>');
+        return;
+      }
       if ((m = line.match(/^##\s+(.*)$/))) { flush(); out.push('<h2>' + inline(m[1]) + '</h2>'); return; }
       if (/^\s*(-{3,}|\*{3,})\s*$/.test(line)) { flush(); out.push('<hr>'); return; }
       if ((m = line.match(/^\s*[-*]\s+(.*)$/))) {
@@ -84,7 +109,7 @@
   }
 
   function plain(md) {
-    return String(md || '').replace(/^\s*(-{3,}|\*{3,})\s*$/gm, '').replace(/^##\s+|^\s*[-*>]\s?|\*\*/gm, '').replace(/\s+/g, ' ').trim();
+    return String(md || '').replace(/^\s*!\[[^\]]*\]\([^)]*\)\s*$/gm, '').replace(/^\s*(-{3,}|\*{3,})\s*$/gm, '').replace(/^##\s+|^\s*[-*>]\s?|\*\*/gm, '').replace(/\s+/g, ' ').trim();
   }
   function autoDesc(p) {
     var t = plain(p.body);
@@ -119,7 +144,7 @@
       '  <h2 class="fav-name">' + esc(favName(p)) + '</h2>'
     ];
     if (p.by) out.push('  <p class="fav-by">' + esc(p.by) + '</p>');
-    if (p.body) out.push('  <div class="fav-note">', render(p.body, '    '), '  </div>');
+    if (p.body) out.push('  <div class="fav-note">', render(p.body, '    ', PHOTO_PUBLIC + '/'), '  </div>');
     out.push('</li>');
     return out.join('\n').split('\n').map(function (x) { return indent + x; }).join('\n') + '\n';
   }
@@ -132,6 +157,7 @@
     var title = esc(p.title) + ' · baebae\'s Starry Archive';
     var desc = esc(p.description || autoDesc(p));
     var url = SITE + postPath(p);
+    var cover = photosIn(p.body)[0];
     function tag(name, label) {
       return '      <a class="dm-' + name + '" href="../' + name + '.html"' + (c.current === 'dm-' + name ? ' aria-current="page"' : '') +
         '><picture><source media="(max-width: 699px)" srcset="../images/site/' + c.img + '/tag-' + name + '-m.png"><img src="../images/site/' + c.img + '/tag-' + name + '.png" alt="' + label + '"></picture></a>';
@@ -168,9 +194,10 @@
       '<meta property="og:title" content="' + title + '">',
       '<meta property="og:description" content="' + desc + '">',
       '<meta property="og:url" content="' + url + '">',
-      '<meta property="og:image" content="' + SITE + 'images/site/og-image.jpg">',
-      '<meta property="og:image:width" content="1200">',
-      '<meta property="og:image:height" content="630">',
+      // 사진이 있는 글은 첫 사진을 공유 그림으로
+      '<meta property="og:image" content="' + SITE + (cover ? PHOTO_PUBLIC + '/' + cover : 'images/site/og-image.jpg') + '">',
+      '<meta property="og:image:width" content="' + (cover ? cover.match(PHOTO_NAME)[3] : '1200') + '">',
+      '<meta property="og:image:height" content="' + (cover ? cover.match(PHOTO_NAME)[4] : '630') + '">',
       '<meta property="og:locale" content="ko_KR">',
       '<meta name="twitter:card" content="summary_large_image">',
       '<meta property="article:published_time" content="' + p.date + '">',
@@ -201,7 +228,7 @@
       '        <p class="post-meta"><span class="tag">' + KIND_LABEL[p.kind] + '</span></p>',
       '',
       '        <div class="post-body">',
-      render(p.body, '          '),
+      render(p.body, '          ', '../' + PHOTO_PUBLIC + '/'),
       '        </div>',
       '      </article>',
       '',
@@ -296,6 +323,26 @@
       return j ? { text: b64decode(j.content), sha: j.sha } : null;
     });
   }
+  // 사진처럼 글자가 아닌 파일: base64 그대로
+  function getRaw(name, path) {
+    return api(repo(name) + '/contents/' + encodeURI(path) + '?ref=' + BRANCH, { allow404: true }).then(function (j) {
+      if (!j) return null;
+      if (j.content) return { b64: j.content.replace(/\s/g, ''), sha: j.sha };
+      // 1MB가 넘으면 contents가 비어 온다: blob으로 다시
+      return api(repo(name) + '/git/blobs/' + j.sha).then(function (b) { return { b64: b.content.replace(/\s/g, ''), sha: j.sha }; });
+    });
+  }
+  function putRaw(name, path, b64, message) {
+    return api(repo(name) + '/contents/' + encodeURI(path), { method: 'PUT', body: { message: message, content: b64, branch: BRANCH } });
+  }
+  // 폴더 안 파일 {이름: sha}
+  function listDir(name, dir) {
+    return api(repo(name) + '/contents/' + dir + '?ref=' + BRANCH, { allow404: true }).then(function (items) {
+      var map = {};
+      (items || []).forEach(function (it) { if (it.type === 'file') map[it.name] = it.sha; });
+      return map;
+    });
+  }
   function putFile(name, path, text, sha, message) {
     return api(repo(name) + '/contents/' + encodeURI(path), {
       method: 'PUT', body: { message: message, content: b64encode(text), sha: sha || undefined, branch: BRANCH }
@@ -305,19 +352,28 @@
     return api(repo(name) + '/contents/' + encodeURI(path), { method: 'DELETE', body: { message: message, sha: sha, branch: BRANCH } });
   }
 
-  // 여러 파일을 커밋 하나로 (files: {path: 내용 또는 null(지우기)})
+  // 여러 파일을 커밋 하나로 (files: {path: 글자 내용 | {b64: 사진 등} | null(지우기)})
   function commitFiles(name, files, message) {
-    var head;
+    var head, baseTree, blobs = {};
+    var binary = Object.keys(files).filter(function (p) { return files[p] && typeof files[p] === 'object'; });
     return api(repo(name) + '/git/ref/heads/' + BRANCH).then(function (ref) {
       head = ref.object.sha;
       return api(repo(name) + '/git/commits/' + head);
     }).then(function (c) {
+      baseTree = c.tree.sha;
+      return binary.reduce(function (chain, path) {
+        return chain.then(function () {
+          return api(repo(name) + '/git/blobs', { method: 'POST', body: { content: files[path].b64, encoding: 'base64' } })
+            .then(function (b) { blobs[path] = b.sha; });
+        });
+      }, Promise.resolve());
+    }).then(function () {
       var tree = Object.keys(files).map(function (path) {
-        return files[path] === null
-          ? { path: path, mode: '100644', type: 'blob', sha: null }
-          : { path: path, mode: '100644', type: 'blob', content: files[path] };
+        if (files[path] === null) return { path: path, mode: '100644', type: 'blob', sha: null };
+        if (blobs[path]) return { path: path, mode: '100644', type: 'blob', sha: blobs[path] };
+        return { path: path, mode: '100644', type: 'blob', content: files[path] };
       });
-      return api(repo(name) + '/git/trees', { method: 'POST', body: { base_tree: c.tree.sha, tree: tree } });
+      return api(repo(name) + '/git/trees', { method: 'POST', body: { base_tree: baseTree, tree: tree } });
     }).then(function (t) {
       return api(repo(name) + '/git/commits', { method: 'POST', body: { message: message, tree: t.sha, parents: [head] } });
     }).then(function (nc) {
@@ -483,11 +539,102 @@
       var p = readForm();
       if (isFav(p)) {
         $('preview').innerHTML = '<ul style="list-style:none">' + favCard(Object.assign({}, p, { title: p.title || '(이름)' })).replace('class="fav-note"', 'class="fav-note post-body"') + '</ul>';
+        previewPhotos();
         return;
       }
       $('preview').innerHTML = '<h1 class="page-title">' + esc(p.title || '(제목)') + '</h1><p class="meta"><span class="tag">' + KIND_LABEL[p.kind] +
         '</span></p><div class="post-body">' + render(p.body) + '</div>';
     }
+    if (on) previewPhotos();
+  }
+
+  // ---------------------------------------------------------------- 사진
+  var photoCache = {}; // 이름 → data: 주소 (이 화면에서 올렸거나 한 번 불러온 사진)
+
+  // 미리 보기: 발행된 사진은 홈페이지에서, 아직 비공개인 사진은 비공개 저장소에서 불러온다
+  function previewPhotos() {
+    $('preview').querySelectorAll('img').forEach(function (img) {
+      var name = img.getAttribute('src').split('/').pop();
+      if (!PHOTO_NAME.test(name)) return;
+      if (photoCache[name]) { img.src = photoCache[name]; return; }
+      img.addEventListener('error', function once() {
+        img.removeEventListener('error', once);
+        getRaw(DRAFT_REPO, PHOTO_PRIVATE + '/' + name).then(function (f) {
+          if (!f) { img.alt = '사진을 찾지 못했어요: ' + name; return; }
+          photoCache[name] = 'data:image/jpeg;base64,' + f.b64;
+          img.src = photoCache[name];
+        });
+      });
+    });
+  }
+
+  // 긴 쪽을 1600px로 줄이고 JPEG로 다시 저장한다. 다시 저장하면서 찍은 장소(GPS) 같은 숨은 정보도 사라진다.
+  function shrink(file) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        URL.revokeObjectURL(url);
+        var w = img.naturalWidth, h = img.naturalHeight, k = Math.min(1, PHOTO_MAX / Math.max(w, h));
+        w = Math.round(w * k); h = Math.round(h * k);
+        var cv = document.createElement('canvas');
+        cv.width = w; cv.height = h;
+        var g = cv.getContext('2d');
+        g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); // 투명한 PNG도 흰 바탕으로
+        g.drawImage(img, 0, 0, w, h);
+        var dataUrl = cv.toDataURL('image/jpeg', 0.85);
+        resolve({ w: w, h: h, dataUrl: dataUrl, b64: dataUrl.split(',')[1] });
+      };
+      img.onerror = function () {
+        URL.revokeObjectURL(url);
+        reject(new Error('"' + file.name + '"을(를) 열지 못했어요. 이 브라우저가 읽지 못하는 사진 형식일 수 있어요(아이폰 HEIC 등). JPG나 PNG로 바꿔서 올려 주세요.'));
+      };
+      img.src = url; // 브라우저가 사진의 회전 정보에 맞춰 바로 세워 준다
+    });
+  }
+
+  function photoName(w, h) {
+    var d = new Date(), z = function (n) { return String(n).padStart(2, '0'); };
+    var rand = Math.random().toString(36).slice(2, 6).padEnd(4, '0');
+    return d.getFullYear() + z(d.getMonth() + 1) + z(d.getDate()) + '-' + z(d.getHours()) + z(d.getMinutes()) + z(d.getSeconds()) + '-' + rand + '-' + w + 'x' + h + '.jpg';
+  }
+
+  function addPhotos(fileList) {
+    var files = Array.prototype.slice.call(fileList || []);
+    if (!files.length) return;
+    var t = $('body'), at = t.selectionEnd, done = 0, lines = [];
+    busy(true);
+    files.reduce(function (chain, file) {
+      return chain.then(function () {
+        say('사진 올리는 중… (' + (done + 1) + '/' + files.length + ')');
+        return shrink(file).then(function (s) {
+          var name = photoName(s.w, s.h);
+          return putRaw(DRAFT_REPO, PHOTO_PRIVATE + '/' + name, s.b64, '사진 (발행 전): ' + name).then(function () {
+            photoCache[name] = s.dataUrl;
+            lines.push('![사진](' + name + ')');
+            done++;
+          });
+        });
+      });
+    }, Promise.resolve()).then(function () {
+      insertLines(at, lines);
+      busy(false);
+      say('사진 ' + done + '장을 넣었어요. 괄호 안 "사진"을 사진 설명으로 바꿔 두면 좋아요. 발행하기 전까지는 비공개예요.', 'ok');
+    }).catch(function (e) {
+      insertLines(at, lines); // 먼저 올라간 사진은 넣어 둔다
+      fail(e);
+    });
+  }
+
+  // 사진 줄은 앞뒤를 한 줄씩 비워 따로 놓는다
+  function insertLines(at, lines) {
+    if (!lines.length) return;
+    var t = $('body'), v = t.value;
+    var before = v.slice(0, at), after = v.slice(at);
+    var pre = !before || /\n\n$/.test(before) ? '' : /\n$/.test(before) ? '\n' : '\n\n';
+    var post = !after || /^\n\n/.test(after) ? '' : /^\n/.test(after) ? '\n' : '\n\n';
+    t.setRangeText(pre + lines.join('\n\n') + post, at, at, 'end');
+    backup();
   }
 
   function wrapSel(before, after, linePrefix) {
@@ -564,7 +711,7 @@
     if (!confirm((isUpdate ? '고친 내용을 발행할까요?' : '이 글을 홈페이지에 발행할까요?') + '\n\n' + SECTION_LABEL[p.section] + ' · ' + KIND_LABEL[p.kind] + '\n' + p.title)) return;
 
     busy(true); say('발행하는 중…');
-    var post, files = {}, list;
+    var post, files = {}, list, moved = [];
     return loadPosts().then(function (r) {
       list = r.list;
       var old = list.find(function (x) { return x.id === p.postId; });
@@ -581,7 +728,7 @@
       r.json.posts = sorted(list);
       files['data/posts.json'] = JSON.stringify(r.json, null, 2) + '\n';
       if (!isFav(post)) files[postPath(post)] = postPage(post);
-      return rebuild(list, files);
+      return bringPhotos(post, files, moved).then(function () { return rebuild(list, files); });
     }).then(function () {
       return commitFiles(SITE_REPO, files, (isUpdate ? '글 고침: ' : '글 발행: ') + post.title);
     }).then(function () {
@@ -589,6 +736,9 @@
     }).then(function () {
       clearBackup();
       return refresh();
+    }).then(function () {
+      cur = null; // 다 쓴 글이라 '지금 쓰는 글'에서 뺀다 (안 그러면 사진 정리가 이 글의 사진을 남긴다)
+      return cleanPrivatePhotos(moved); // 공개로 옮긴 사진의 비공개 사본 정리
     }).then(function () {
       busy(false);
       var url = SITE + postPath(post);
@@ -598,14 +748,64 @@
     }).catch(fail);
   }
 
-  // 목록·sitemap·llms.txt를 새 글 목록에 맞춰 다시 만들어 files에 넣는다
+  // 발행할 글의 사진: 아직 비공개면 공개 저장소로 옮길 목록(files)에 넣는다
+  function bringPhotos(post, files, moved) {
+    var names = photosIn(post.body);
+    if (!names.length) return Promise.resolve();
+    return Promise.all([listDir(SITE_REPO, PHOTO_PUBLIC), listDir(DRAFT_REPO, PHOTO_PRIVATE)]).then(function (r) {
+      var pub = r[0], priv = r[1];
+      return names.reduce(function (chain, name) {
+        return chain.then(function () {
+          if (pub[name]) return;
+          if (!priv[name]) throw new Error('본문에 넣은 사진을 찾지 못했어요: ' + name + '\n그 줄을 지우고 사진을 다시 넣어 주세요.');
+          say('사진 옮기는 중… ' + name);
+          return getRaw(DRAFT_REPO, PHOTO_PRIVATE + '/' + name).then(function (f) {
+            files[PHOTO_PUBLIC + '/' + name] = { b64: f.b64 };
+            moved.push(name);
+          });
+        });
+      }, Promise.resolve());
+    });
+  }
+
+  function usedBy(list) {
+    var used = {};
+    list.forEach(function (p) { photosIn(p.body).forEach(function (n) { used[n] = true; }); });
+    return used;
+  }
+
+  // 비공개 사진 정리: candidates 가운데, 그리고 하루 넘게 어디에도 안 쓰인 사진을 지운다.
+  // 임시 글이 쓰고 있는 사진은 남긴다. (하루를 기다리는 건 다른 기기에서 막 넣고 아직 저장 안 한 사진을 지우지 않으려고)
+  function cleanPrivatePhotos(candidates) {
+    return Promise.all([listDir(DRAFT_REPO, PHOTO_PRIVATE), loadDrafts()]).then(function (r) {
+      var priv = r[0]; drafts = r[1];
+      var keep = usedBy(drafts.map(function (d) { return d.data; }));
+      if (cur && cur.body) photosIn(cur.body).forEach(function (n) { keep[n] = true; });
+      var dayAgo = Date.now() - 24 * 3600 * 1000, gone = {};
+      Object.keys(priv).forEach(function (name) {
+        if (keep[name]) return;
+        var m = name.match(PHOTO_NAME);
+        var t = m ? new Date(+m[1].slice(0, 4), +m[1].slice(4, 6) - 1, +m[1].slice(6, 8), +m[2].slice(0, 2), +m[2].slice(2, 4)).getTime() : 0;
+        if ((candidates || []).indexOf(name) >= 0 || t < dayAgo) gone[PHOTO_PRIVATE + '/' + name] = null;
+      });
+      if (!Object.keys(gone).length) return;
+      return commitFiles(DRAFT_REPO, gone, '안 쓰는 사진 정리');
+    }).catch(function (e) { console.warn('사진 정리를 건너뜀', e); }); // 정리는 실패해도 글에는 영향 없음
+  }
+
+  // 목록·sitemap·llms.txt를 새 글 목록에 맞춰 다시 만들어 files에 넣는다. 어느 글도 안 쓰는 공개 사진도 지운다.
   function rebuild(list, files) {
-    return Promise.all(['diary.html', 'writings.html', 'favorites.html', 'sitemap.xml', 'llms.txt'].map(function (f) { return getFile(SITE_REPO, f); })).then(function (r) {
+    return Promise.all(['diary.html', 'writings.html', 'favorites.html', 'sitemap.xml', 'llms.txt'].map(function (f) { return getFile(SITE_REPO, f); })
+      .concat([listDir(SITE_REPO, PHOTO_PUBLIC)])).then(function (r) {
       files['diary.html'] = splice(r[0].text, '<!-- posts:', '<!-- /posts -->', listHtml('diary', list), 'diary.html');
       files['writings.html'] = splice(r[1].text, '<!-- posts:', '<!-- /posts -->', listHtml('writings', list), 'writings.html');
       files['favorites.html'] = splice(r[2].text, '<!-- posts:', '<!-- /posts -->', favListHtml(list), 'favorites.html');
       files['sitemap.xml'] = splice(r[3].text, '<!-- posts -->', '<!-- /posts -->', sitemapInner(list), 'sitemap.xml');
       files['llms.txt'] = llmsWith(r[4].text, list);
+      var used = usedBy(list);
+      Object.keys(r[5]).forEach(function (name) {
+        if (PHOTO_NAME.test(name) && !used[name]) files[PHOTO_PUBLIC + '/' + name] = null;
+      });
     });
   }
 
@@ -624,7 +824,10 @@
       var list = r.list.filter(function (x) { return x.id !== old.id; });
       r.json.posts = sorted(list);
       files['data/posts.json'] = JSON.stringify(r.json, null, 2) + '\n';
-      return rebuild(list, files).then(function () { return commitFiles(SITE_REPO, files, '글 내림: ' + old.title); });
+      // 내린 글의 사진은 비공개 저장소로 먼저 옮겨 두고(임시 글이 계속 쓰도록), 공개 쪽은 rebuild가 지운다
+      return keepPhotosPrivate(photosIn(p.body).concat(photosIn(old.body)))
+        .then(function () { return rebuild(list, files); })
+        .then(function () { return commitFiles(SITE_REPO, files, '글 내림: ' + old.title); });
     }).then(function () {
       clearBackup();
       return refresh();
@@ -634,12 +837,31 @@
     }).catch(fail);
   }
 
+  function keepPhotosPrivate(names) {
+    if (!names.length) return Promise.resolve();
+    return Promise.all([listDir(SITE_REPO, PHOTO_PUBLIC), listDir(DRAFT_REPO, PHOTO_PRIVATE)]).then(function (r) {
+      return names.reduce(function (chain, name) {
+        return chain.then(function () {
+          if (r[1][name] || !r[0][name]) return;
+          r[1][name] = true;
+          return getRaw(SITE_REPO, PHOTO_PUBLIC + '/' + name).then(function (f) {
+            return putRaw(DRAFT_REPO, PHOTO_PRIVATE + '/' + name, f.b64, '발행 내린 글의 사진 보관: ' + name);
+          });
+        });
+      }, Promise.resolve());
+    });
+  }
+
   function deleteDraft() {
     if (!cur.draftPath) return;
     if (!confirm('임시 저장본 "' + (cur.title || '(제목 없음)') + '"을(를) 지울까요? 되돌릴 수 없어요.' + (cur.postId ? '\n(이미 발행한 글은 그대로 있어요.)' : ''))) return;
     busy(true); say('지우는 중…');
+    var photos = photosIn(cur.body);
     deleteFile(DRAFT_REPO, cur.draftPath, cur.draftSha, '임시 글 지움: ' + (cur.title || '')).then(function () {
       clearBackup();
+      cur = null;
+      return cleanPrivatePhotos(photos);
+    }).then(function () {
       return refresh();
     }).then(function () { busy(false); say('임시 저장본을 지웠어요.', 'ok'); }).catch(fail);
   }
@@ -692,6 +914,7 @@
       else if (k === 'quote') wrapSel('', '', '> ');
       else if (k === 'bold') wrapSel('**', '**');
       else if (k === 'hr') wrapSel('\n---\n', '');
+      else if (k === 'photo') $('photo-input').click();
     });
   });
   ['title', 'body', 'slug', 'date', 'desc', 'place'].forEach(function (id) {
@@ -704,12 +927,17 @@
   $('publish').addEventListener('click', publish);
   $('unpublish').addEventListener('click', unpublish);
   $('delete-draft').addEventListener('click', deleteDraft);
+  $('photo-input').addEventListener('change', function () {
+    var files = this.files;
+    addPhotos(files);
+    this.value = ''; // 같은 사진을 다시 고를 수 있게
+  });
   window.addEventListener('beforeunload', function (e) {
     if (!$('v-edit').hidden && localStorage.getItem(KEY_BACKUP)) { e.preventDefault(); e.returnValue = ''; }
   });
 
   // 테스트용으로 바깥에 꺼내 둠
-  window.__write = { render: render, postPage: postPage, favListHtml: favListHtml, listHtml: listHtml, sitemapInner: sitemapInner, llmsWith: llmsWith, splice: splice };
+  window.__write = { shrink: shrink, photoName: photoName, autoDesc: autoDesc, photosIn: photosIn, render: render, postPage: postPage, favListHtml: favListHtml, listHtml: listHtml, sitemapInner: sitemapInner, llmsWith: llmsWith, splice: splice };
 
   if (token) refresh(); else show('v-key');
 })();
