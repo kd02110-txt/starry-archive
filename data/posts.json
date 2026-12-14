@@ -3,14 +3,14 @@
   "posts": [
     {
       "id": "2026-12-15-mxngouhh",
-      "section": "diary",
-      "kind": "diary",
+      "section": "writings",
+      "kind": "essay",
       "slug": "2026-12-15",
       "title": "시험 글",
       "description": "냐냐 ㅇㄹㄴ ㅁㄴㅇㅁㄴㅇ ㅇㅇㅇ",
       "date": "2026-12-15",
       "updated": "2026-12-15",
-      "body": "## 냐냐\n- ㅇㄹㄴ\n> ㅁㄴㅇㅁㄴㅇ\nㅇㅇㅇ****\n\n---"
+      "body": "## 냐냐\n- ㅇㄹ\n> ㅁㄴㅇㅁㄴㅇ\nㅇㅇㅇ****\n\n---"
     },
     {
       "id": "love-myself",
