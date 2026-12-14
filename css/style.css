@@ -327,6 +327,13 @@ article > .page-title { font-family: "Song Myung", "Noto Serif KR", serif; font-
 .post-body ul { list-style: none; display: grid; gap: 4px; }
 .post-body li { padding-left: 1em; text-indent: -1em; }
 .post-body li::before { content: "·"; display: inline-block; width: 1em; text-indent: 0; color: var(--gold); font-weight: 700; }
+/* 글쓰기 페이지(write.html)에서 쓴 글: 문단·소제목·인용·구분선 */
+.post-body > * + * { margin-top: 1em; }
+.post-body h2 { font-family: "Song Myung", "Noto Serif KR", serif; font-weight: 400; font-size: 1.2em; margin-top: 1.6em; }
+.post-body blockquote { padding-left: 1em; border-left: 2px solid currentColor; opacity: .85; }
+.post-body hr { border: 0; text-align: center; margin: 1.6em 0; }
+.post-body hr::after { content: "✶ ✶ ✶"; letter-spacing: .6em; opacity: .6; }
+.post-body strong { font-weight: 700; }
 .back-link { display: inline-block; margin-top: 32px; color: var(--berry); }
 
 /* ---------- 맨 아래: 노란 별 인스타그램 ---------- */
@@ -673,6 +680,7 @@ body.diary-page {
 .d-paper .post-meta { margin-top: .3em; }
 .d-paper .post-body { text-align: left; margin: 1.2em 5% 0; }
 .d-paper .post-body li::before { color: #b8352b; }
+.writings-page .w-paper .post-body li::before { color: #c99a3c; }
 .d-paper .back-link { display: inline-block; margin: 1.4em 0 .4em; color: #4d6a2c; font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 600; font-size: 1.1em; }
 
 /* 휴대폰: 세로 시안 그림 */
