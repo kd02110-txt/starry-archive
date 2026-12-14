@@ -2,17 +2,6 @@
   "note": "발행한 글의 원본. 글쓰기 페이지(write.html)가 읽고 고친다. 손으로 고치면 글 페이지와 목록이 어긋날 수 있다.",
   "posts": [
     {
-      "id": "2026-12-15-mxngouhh",
-      "section": "writings",
-      "kind": "essay",
-      "slug": "2026-12-15",
-      "title": "시험 글",
-      "description": "냐냐 ㅇㄹㄴ ㅁㄴㅇㅁㄴㅇ ㅇㅇㅇ",
-      "date": "2026-12-15",
-      "updated": "2026-12-15",
-      "body": "## 냐냐\n- ㅇㄹ\n> ㅁㄴㅇㅁㄴㅇ\nㅇㅇㅇ****\n\n---"
-    },
-    {
       "id": "love-myself",
       "section": "diary",
       "kind": "diary",
