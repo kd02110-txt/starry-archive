@@ -2,6 +2,17 @@
   "note": "발행한 글의 원본. 글쓰기 페이지(write.html)가 읽고 고친다. 손으로 고치면 글 페이지와 목록이 어긋날 수 있다.",
   "posts": [
     {
+      "id": "2026-12-15-mxnhbz6l",
+      "section": "diary",
+      "kind": "diary",
+      "slug": "2026-12-15",
+      "title": "사진 시험",
+      "description": "ㅇㅀㅇㅀ",
+      "date": "2026-12-15",
+      "updated": "2026-12-15",
+      "body": "![사진](20261215-012021-bf71-756x648.jpg)\n## ㅇㅀㅇㅀ"
+    },
+    {
       "id": "love-myself",
       "section": "diary",
       "kind": "diary",
