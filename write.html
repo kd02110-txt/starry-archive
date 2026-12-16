@@ -297,6 +297,11 @@
     .toolbar button { padding: 7px 10px 17px; font-size: .78rem; }
     .diary-clasp { display: none; }
   }
+
+  /* 비밀글 체크칸 */
+  .secret-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 12px 0 0; color: #5a3b2e; font-size: .95rem; cursor: pointer; }
+  .secret-row input { width: 20px; height: 20px; padding: 0; margin: 0; flex: none; accent-color: #55648e; border-radius: 4px; cursor: pointer; }
+  .secret-row small { color: #8a7466; font-size: .82rem; word-break: keep-all; }
 </style>
 </head>
 <body>
@@ -335,6 +340,8 @@
     </div>
     <h2>임시 저장한 글</h2>
     <ul class="list" id="drafts"><li class="empty">불러오는 중…</li></ul>
+    <h2>🔒 비밀글</h2>
+    <ul class="list" id="secrets"><li class="empty">불러오는 중…</li></ul>
     <h2>발행한 글</h2>
     <ul class="list" id="posts"><li class="empty">불러오는 중…</li></ul>
     <p class="help" style="margin-top:28px"><button class="small" id="forget-token">이 기기에서 열쇠 지우기</button></p>
@@ -357,6 +364,7 @@
 
     <label for="title" id="title-label">제목</label>
     <input id="title" autocomplete="off">
+    <label class="secret-row" for="secret"><input type="checkbox" id="secret"> 🔒 비밀글 <small>나만 보기: 홈페이지에 올리지 않고 비공개 저장소에만 보관해요</small></label>
     <div id="by-wrap" hidden>
       <label for="by">만든 사람 (지은이·감독 등, 없으면 비워 두세요)</label>
       <input id="by" autocomplete="off">
@@ -422,6 +430,6 @@
 </div>
 </div>
 <!-- 코드를 고치면 v= 숫자를 바꾼다 (브라우저가 옛 코드를 붙잡고 있지 않게) -->
-<script src="js/write.js?v=20261216-1"></script>
+<script src="js/write.js?v=20261216-2"></script>
 </body>
 </html>

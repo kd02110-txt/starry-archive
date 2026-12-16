@@ -435,14 +435,19 @@
   }
 
   function drawLists() {
-    var d = $('drafts'), p = $('posts');
-    d.innerHTML = ''; p.innerHTML = '';
-    if (!drafts.length) d.appendChild(li('아직 임시 저장한 글이 없어요.')).className = 'empty';
-    drafts.slice().sort(function (a, b) { return (b.data.savedAt || '').localeCompare(a.data.savedAt || ''); }).forEach(function (dr) {
-      var x = dr.data;
-      d.appendChild(li('<span class="t"><b>' + esc(x.title || '(제목 없음)') + '</b><small>' + tags(x) +
-        (x.postId ? ' 발행한 글 고치는 중 · ' : ' ') + esc((x.savedAt || '').slice(0, 16).replace('T', ' ')) + '</small></span>',
-        function () { openEditor(Object.assign({}, x, { draftPath: dr.path, draftSha: dr.sha })); }));
+    var d = $('drafts'), s = $('secrets'), p = $('posts');
+    d.innerHTML = ''; s.innerHTML = ''; p.innerHTML = '';
+    // 비밀글 = secret 표시가 붙은 임시 글 (비공개 저장소에만 있고 홈페이지에는 안 올라감)
+    var plain = drafts.filter(function (dr) { return !dr.data.secret; });
+    var secret = drafts.filter(function (dr) { return dr.data.secret; });
+    [[d, plain, '아직 임시 저장한 글이 없어요.'], [s, secret, '아직 비밀글이 없어요.']].forEach(function (g) {
+      if (!g[1].length) g[0].appendChild(li(g[2])).className = 'empty';
+      g[1].slice().sort(function (a, b) { return (b.data.savedAt || '').localeCompare(a.data.savedAt || ''); }).forEach(function (dr) {
+        var x = dr.data;
+        g[0].appendChild(li('<span class="t"><b>' + esc(x.title || '(제목 없음)') + '</b><small>' + tags(x) +
+          (x.postId ? ' 발행한 글 고치는 중 · ' : ' ') + esc((x.savedAt || '').slice(0, 16).replace('T', ' ')) + '</small></span>',
+          function () { openEditor(Object.assign({}, x, { draftPath: dr.path, draftSha: dr.sha })); }));
+      });
     });
     if (!posts.length) p.appendChild(li('아직 발행한 글이 없어요.')).className = 'empty';
     sorted(posts).forEach(function (x) {
@@ -488,12 +493,14 @@
     $('slug').value = cur.slug;
     $('date').value = cur.date || today();
     $('desc').value = cur.description || '';
+    $('secret').checked = !!cur.secret;
     setPreview(false);
-    var published = !!cur.postId && posts.some(function (x) { return x.id === cur.postId; });
-    $('publish').textContent = published ? '고친 내용 발행' : '발행하기';
+    var published = isPublished();
+    secretChanged();
     $('unpublish').hidden = !published;
     $('delete-draft').hidden = !cur.draftPath;
-    $('edit-state').textContent = published ? (cur.draftPath ? '발행한 글 · 고친 내용 임시 저장됨' : '발행한 글') : (cur.draftPath ? '임시 저장한 글' : '새 글');
+    $('edit-state').textContent = published ? (cur.draftPath ? '발행한 글 · 고친 내용 임시 저장됨' : '발행한 글') :
+      (cur.draftPath ? (cur.secret ? '🔒 비밀글' : '임시 저장한 글') : '새 글');
     slugHelp();
     show('v-edit');
     say('');
@@ -509,8 +516,18 @@
     cur.date = $('date').value || today();
     cur.description = $('desc').value.trim();
     cur.by = $('by').value.trim();
+    cur.secret = $('secret').checked;
     if (isFav(cur)) { cur.slug = ''; cur.description = ''; } else cur.by = '';
     return cur;
+  }
+
+  function isPublished() { return !!cur && !!cur.postId && posts.some(function (x) { return x.id === cur.postId; }); }
+
+  // 비밀글에 체크하면 발행 별 버튼이 '비밀 저장'이 된다 (홈페이지에 올리지 않음)
+  function secretChanged() {
+    var on = $('secret').checked;
+    $('publish').textContent = on ? '비밀 저장' : (isPublished() ? '고친 내용 발행' : '발행하기');
+    $('publish').title = on ? '홈페이지에 올리지 않고 비공개 저장소에만 보관해요' : '';
   }
 
   // Favorites를 고르면 쓰는 칸을 카드에 맞게 바꾼다
@@ -715,13 +732,16 @@
   function draftData(p) {
     return {
       postId: p.postId || null, section: p.section, kind: p.kind, title: p.title, body: p.body,
-      slug: p.slug, date: p.date, description: p.description, by: p.by || '', savedAt: new Date().toISOString()
+      slug: p.slug, date: p.date, description: p.description, by: p.by || '', secret: !!p.secret,
+      savedAt: new Date().toISOString()
     };
   }
 
   function saveDraft() {
     var p = readForm(), err = validate(p, false);
     if (err) return say(err, 'err');
+    // 발행한 글을 비밀글로 바꾸면: 홈페이지에서 내리고 비밀글로 보관
+    if (p.secret && isPublished()) return unpublish({ secret: true });
     busy(true); say('임시 저장하는 중…');
     var path = p.draftPath || 'drafts/' + Date.now() + '.json';
     return putFile(DRAFT_REPO, path, JSON.stringify(draftData(p), null, 2), p.draftSha, '임시 저장: ' + p.title).then(function (r) {
@@ -732,11 +752,15 @@
       drafts = d;
       $('delete-draft').hidden = false;
       busy(false);
-      say('임시 저장했어요. 비공개 저장소에만 있어서 다른 사람은 볼 수 없어요. (' + new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }) + ')', 'ok');
+      $('edit-state').textContent = p.secret ? '🔒 비밀글' : (isPublished() ? '발행한 글 · 고친 내용 임시 저장됨' : '임시 저장한 글');
+      var at = ' (' + new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }) + ')';
+      say(p.secret ? '비밀글로 저장했어요. 홈페이지에는 올라가지 않고, 이 글쓰기 페이지의 비밀글 목록에서만 보여요.' + at
+        : '임시 저장했어요. 비공개 저장소에만 있어서 다른 사람은 볼 수 없어요.' + at, 'ok');
     }).catch(fail);
   }
 
   function publish() {
+    if ($('secret').checked) return saveDraft(); // 비밀글은 발행하지 않고 비공개로 저장
     var p = readForm(), err = validate(p, true);
     if (err) return say(err, 'err');
     if (!p.slug && !isFav(p)) p.slug = suggestSlug(p.section);
@@ -844,9 +868,11 @@
     });
   }
 
-  function unpublish() {
+  function unpublish(opts) {
     var p = readForm();
-    if (!confirm('"' + p.title + '"을(를) 홈페이지에서 내릴까요?\n글은 지워지지 않고 임시 저장한 글로 옮겨 둬요.')) return;
+    var toSecret = !!(opts && opts.secret);
+    if (!toSecret) p.secret = false;
+    if (!confirm('"' + p.title + '"을(를) 홈페이지에서 내릴까요?\n글은 지워지지 않고 ' + (toSecret ? '🔒 비밀글로' : '임시 저장한 글로') + ' 옮겨 둬요.')) return;
     busy(true); say('내리는 중…');
     var files = {}, path = p.draftPath || 'drafts/' + Date.now() + '.json';
     var data = draftData(Object.assign({}, p, { postId: null }));
@@ -868,7 +894,7 @@
       return refresh();
     }).then(function () {
       busy(false);
-      say('홈페이지에서 내렸어요. 임시 저장한 글에 남아 있어요.', 'ok');
+      say(toSecret ? '홈페이지에서 내리고 🔒 비밀글로 보관했어요. 나만 볼 수 있어요.' : '홈페이지에서 내렸어요. 임시 저장한 글에 남아 있어요.', 'ok');
     }).catch(fail);
   }
 
@@ -962,7 +988,8 @@
   $('by').addEventListener('input', backup);
   $('save-draft').addEventListener('click', saveDraft);
   $('publish').addEventListener('click', publish);
-  $('unpublish').addEventListener('click', unpublish);
+  $('unpublish').addEventListener('click', function () { unpublish(); });
+  $('secret').addEventListener('change', function () { secretChanged(); backup(); });
   $('delete-draft').addEventListener('click', deleteDraft);
   $('photo-input').addEventListener('change', function () {
     var files = this.files;
