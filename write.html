@@ -261,7 +261,7 @@
   .gframe { border: 0; box-shadow: none; margin: 0; min-height: 100vh; }
   .stage { padding: 64px 16px 120px; }
   header { min-height: 0; margin-bottom: 40px; }
-  .diary { width: min(860px, 56vw); margin: 0 auto; }
+  .diary { width: min(960px, 76vw); max-width: none; margin: 0 auto; }
   .diary-clasp { display: block; }
   @media (max-width: 699px) {
     body::before { background-image: url("images/site/write/bg-mobile.jpg"); }
@@ -276,6 +276,26 @@
     .star-group { flex-shrink: 0; }
     .danger-group button { padding: 4px 12px; font-size: .78rem; }
     #save-draft, #publish { width: 84px; height: 80px; padding-top: 10px; font-size: .72rem; }
+  }
+
+  /* 빈티지 톤 (2026-12-16): 그림 부품은 채도 ×0.55 + 따뜻한 빛으로 보정, 화면 색도 같은 톤으로 */
+  :root { --stitch-blue: #7b86a6; --denim: #55648e; }
+  body, body::before { background-color: #a2a9c0; }
+  input, select, textarea { background-color: rgba(252, 247, 238, .7); }
+  #preview.card, ul.list li, .card { background: rgba(252, 247, 238, .78); }
+  .actions { background: linear-gradient(to bottom, rgba(240, 225, 210, 0), rgba(240, 225, 210, .92) 55%); }
+
+  /* 다이어리는 배경 소품을 가리지 않는 너비(소품이 화면 18%~83% 밖에 있음), 꾸미기 버튼은 같은 간격으로 한 줄 */
+  .diary { width: min(880px, 61vw); }
+  .toolbar { gap: 5px; }
+  .toolbar .grow { display: none; }
+  .toolbar button { min-width: 0; padding: 9px 11px 20px; font-size: .84rem; }
+  .diary-clasp { display: none; }
+  @media (min-width: 1500px) { .diary-clasp { display: block; } }
+  @media (max-width: 699px) {
+    .diary { width: auto; }
+    .toolbar button { padding: 7px 10px 17px; font-size: .78rem; }
+    .diary-clasp { display: none; }
   }
 </style>
 </head>
