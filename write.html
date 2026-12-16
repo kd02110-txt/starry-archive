@@ -150,10 +150,13 @@
       <button type="button" data-md="hr">구분선</button>
       <button type="button" data-md="photo">📷 사진</button>
       <input type="file" id="photo-input" accept="image/*" multiple hidden>
+      <button type="button" data-md="dict" title="고른 낱말을 네이버 국어사전에서 찾아요">📖 사전</button>
+      <button type="button" data-md="spell" title="고른 부분(없으면 본문 전체)을 복사하고 네이버 맞춤법 검사기를 열어요">✔ 맞춤법</button>
       <span class="grow"></span>
       <button type="button" id="toggle-preview" aria-pressed="false">미리 보기</button>
     </div>
     <label for="body" class="sr-only" style="position:absolute;left:-9999px">본문</label>
+    <p class="help" id="check-help" hidden></p>
     <textarea id="body" placeholder="여기에 써 주세요. 줄을 바꾸면 그대로 줄이 바뀌고, 한 줄을 비우면 문단이 나뉘어요."></textarea>
     <div id="preview" class="card" hidden></div>
 
@@ -192,6 +195,6 @@
   <p id="status" role="status" aria-live="polite"></p>
 </div>
 <!-- 코드를 고치면 v= 숫자를 바꾼다 (브라우저가 옛 코드를 붙잡고 있지 않게) -->
-<script src="js/write.js?v=20261215-2"></script>
+<script src="js/write.js?v=20261216-1"></script>
 </body>
 </html>

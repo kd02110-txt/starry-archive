@@ -530,10 +530,45 @@
     $('slug-help').textContent = '주소: ' + SITE + section + '/' + s + '.html' + ($('slug').value.trim() ? '' : ' (비워 두면 이 주소로)');
   }
 
+  // ---------------------------------------------------------------- 네이버 사전·맞춤법 (새 탭으로 열기)
+  var SPELL_MAX = 300; // 네이버 맞춤법 검사기가 한 번에 받는 글자 수
+  function checkHelp(msg) {
+    var h = $('check-help');
+    h.textContent = msg || '';
+    h.hidden = !msg;
+  }
+  function bodySel() {
+    var t = $('body');
+    return { t: t, a: t.selectionStart, b: t.selectionEnd, text: t.value.slice(t.selectionStart, t.selectionEnd) };
+  }
+  function openDict() {
+    var w = bodySel().text.trim().split(/\s+/).slice(0, 3).join(' ');
+    window.open('https://ko.dict.naver.com/#/' + (w ? 'search?query=' + encodeURIComponent(w) : 'main'), '_blank', 'noopener');
+    checkHelp(w ? '네이버 국어사전에서 “' + w + '”을(를) 찾았어요.' : '낱말을 골라(드래그) 누르면 그 낱말을 바로 찾아요.');
+  }
+  function openSpell() {
+    var s = bodySel(), t = s.t, a = s.a, b = s.b, whole = a === b;
+    if (whole) { a = 0; b = t.value.length; }
+    var text = t.value.slice(a, b);
+    if (!text.trim()) { checkHelp('검사할 글이 없어요. 본문을 먼저 써 주세요.'); return; }
+    // 고른 부분을 잠깐 선택해서 복사 (file:// 주소에서도 되는 방법), 안 되면 클립보드 API
+    t.focus(); t.setSelectionRange(a, b);
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    if (!ok && navigator.clipboard) navigator.clipboard.writeText(text).catch(function () {});
+    if (whole) t.setSelectionRange(s.a, s.b);
+    window.open('https://search.naver.com/search.naver?query=' + encodeURIComponent('맞춤법 검사기'), '_blank', 'noopener');
+    var n = text.length;
+    checkHelp((whole ? '본문 전체' : '고른 부분') + '(' + n + '자)를 복사했어요. 새 탭의 검사기 칸에 붙여넣기(Ctrl+V) 해 주세요.' +
+      (n > SPELL_MAX ? ' 검사기는 한 번에 ' + SPELL_MAX + '자까지만 받아요. 문단을 골라서 ' + SPELL_MAX + '자씩 나눠 검사해 주세요.' : '') +
+      ' 고친 곳은 여기 본문에 직접 옮겨 주세요.');
+  }
+
   function setPreview(on) {
     $('toggle-preview').setAttribute('aria-pressed', String(on));
     $('toggle-preview').textContent = on ? '다시 쓰기' : '미리 보기';
     $('body').hidden = on; $('preview').hidden = !on;
+    if (on) checkHelp('');
     document.querySelectorAll('[data-md]').forEach(function (b) { b.hidden = on; });
     if (on) {
       var p = readForm();
@@ -915,6 +950,8 @@
       else if (k === 'bold') wrapSel('**', '**');
       else if (k === 'hr') wrapSel('\n---\n', '');
       else if (k === 'photo') $('photo-input').click();
+      else if (k === 'dict') openDict();
+      else if (k === 'spell') openSpell();
     });
   });
   ['title', 'body', 'slug', 'date', 'desc', 'place'].forEach(function (id) {
