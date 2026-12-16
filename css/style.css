@@ -628,12 +628,12 @@ body.diary-page {
 
 /* 그림 속 제목·메뉴 자리 (보이지 않는 버튼) */
 .d-title, .d-menu a { position: absolute; display: block; }
-.d-title { left: 36.2%; top: 1%; width: 27%; height: 19%; border-radius: 999px; }
+.d-title { left: 39.47%; top: 5.04%; width: 21.06%; height: 15.12%; border-radius: 999px; }
 /* 메뉴 꼬리표: 시안에서 오려 낸 조각을 원래 자리에 그대로 얹고, 마우스를 올리면 살짝 들린다 */
-.dm-writings  { left: 19.672%; top: 19.960%; width: 15.385%; }
-.dm-diary     { left: 35.057%; top: 19.556%; width: 15.511%; }
-.dm-favorites { left: 50.441%; top: 19.960%; width: 14.754%; }
-.dm-about     { left: 65.322%; top: 19.960%; width: 14.880%; }
+.dm-writings  { left: 24.338%; top: 22.177%; width: 12.484%; }
+.dm-diary     { left: 37.264%; top: 22.581%; width: 12.484%; }
+.dm-favorites { left: 50.252%; top: 22.177%; width: 12.484%; }
+.dm-about     { left: 63.178%; top: 21.472%; width: 12.484%; }
 .d-menu picture, .d-menu img { display: block; width: 100%; height: auto; }
 .d-menu a { transition: transform .2s ease, filter .2s ease; }
 .d-menu a:hover, .d-menu a:focus-visible {
@@ -704,11 +704,11 @@ body.diary-page {
 @media (max-width: 699px) {
   body.diary-page { display: block; background: #1c3519; }
   .dstage { width: 100vw; aspect-ratio: 863 / 1822; box-shadow: none; }
-  .d-title { left: 23%; top: 2.6%; width: 56%; height: 10.8%; }
-  .dm-writings  { left: 14.600%; top: 14.819%; width: 34.762%; }
-  .dm-diary     { left: 50.521%; top: 14.709%; width: 34.762%; }
-  .dm-favorites { left: 14.368%; top: 22.173%; width: 34.994%; }
-  .dm-about     { left: 50.753%; top: 22.173%; width: 34.531%; }
+  .d-title { left: 29.32%; top: 3.02%; width: 41.37%; height: 8.78%; }
+  .dm-writings  { left: 17.961%; top: 12.514%; width: 26.767%; }
+  .dm-diary     { left: 55.852%; top: 12.514%; width: 25.724%; }
+  .dm-favorites { left: 17.381%; top: 18.771%; width: 27.810%; }
+  .dm-about     { left: 54.809%; top: 18.606%; width: 27.810%; }
   .d-paper { left: 9.5%; top: 32%; width: 81%; height: 30.5%; padding: 0 1% 2.2em; font-size: clamp(.78rem, 3.7vw, .95rem); }
   .d-paper .tabs button { width: 30%; }
 }
@@ -726,18 +726,17 @@ body.writings-page {
   background-size: 400px auto;
   font-family: "MaruBuriSemiBold", "MaruBuri", "Noto Serif KR", serif;
 }
-.writings-page .d-title { left: 36%; top: 4.5%; width: 28%; height: 19.5%; }
-.writings-page .dm-writings  { left: 23.329%; top: 23.992%; width: 13.241%; }
-.writings-page .dm-diary     { left: 36.822%; top: 23.992%; width: 12.863%; }
-.writings-page .dm-favorites { left: 49.937%; top: 23.992%; width: 13.115%; }
-.writings-page .dm-about     { left: 63.745%; top: 23.992%; width: 13.367%; }
+.writings-page .dm-writings  { left: 24.968%; top: 21.371%; width: 11.223%; }
+.writings-page .dm-diary     { left: 38.083%; top: 21.371%; width: 10.908%; }
+.writings-page .dm-favorites { left: 50.946%; top: 21.371%; width: 11.097%; }
+.writings-page .dm-about     { left: 63.745%; top: 21.371%; width: 11.349%; }
 .writings-page .d-menu a:hover, .writings-page .d-menu a:focus-visible {
   filter: brightness(1.04) drop-shadow(0 4px 5px rgba(40, 60, 50, .3));
 }
 .writings-page .d-menu a[aria-current="page"] {
   filter: drop-shadow(0 0 7px rgba(255, 238, 180, 1)) drop-shadow(0 0 2px rgba(255, 230, 160, .9));
 }
-.writings-page .w-paper { left: 25.2%; top: 45.6%; width: 48.9%; height: 38%; }
+.writings-page .w-paper { left: 25.2%; top: 43.38%; width: 48.9%; height: 40.22%; }
 .writings-page .w-paper .tabs { margin: .6em 0 1.2em; }
 .writings-page .w-paper .tabs button {
   width: 30%; max-width: 146px; aspect-ratio: 420 / 110; padding: 0 0 1px;
@@ -757,12 +756,11 @@ body.writings-page {
 @media (max-width: 699px) {
   body.writings-page { display: block; }
   .writings-page .dstage { aspect-ratio: 863 / 1823; }
-  .writings-page .d-title { left: 25.5%; top: 3.8%; width: 52%; height: 12.3%; }
-  .writings-page .dm-writings  { left: 15.295%; top: 16.456%; width: 32.445%; }
-  .writings-page .dm-diary     { left: 52.375%; top: 16.456%; width: 32.445%; }
-  .writings-page .dm-favorites { left: 15.295%; top: 23.697%; width: 32.445%; }
-  .writings-page .dm-about     { left: 52.375%; top: 23.697%; width: 32.445%; }
-  .writings-page .w-paper { left: 8.7%; top: 36.6%; width: 82.7%; height: 27.3%; }
+  .writings-page .dm-writings  { left: 18.888%; top: 12.507%; width: 24.797%; }
+  .writings-page .dm-diary     { left: 56.199%; top: 12.507%; width: 24.913%; }
+  .writings-page .dm-favorites { left: 18.192%; top: 18.541%; width: 26.188%; }
+  .writings-page .dm-about     { left: 55.736%; top: 18.541%; width: 25.840%; }
+  .writings-page .w-paper { left: 8.7%; top: 31.66%; width: 82.7%; height: 32.24%; }
 }
 
 /* ================================================================
@@ -778,11 +776,10 @@ body.favorites-page {
   color: #4a2a26;
   font-family: "MaruBuriSemiBold", "MaruBuri", "Noto Serif KR", serif;
 }
-.favorites-page .d-title { left: 34%; top: 3%; width: 32%; height: 15%; }
-.favorites-page .dm-writings  { left: 21.375%; top: 26.512%; width: 14.502%; }
-.favorites-page .dm-diary     { left: 35.876%; top: 26.512%; width: 13.997%; }
-.favorites-page .dm-favorites { left: 49.433%; top: 26.512%; width: 14.817%; }
-.favorites-page .dm-about     { left: 64.250%; top: 26.512%; width: 14.313%; }
+.favorites-page .dm-writings  { left: 24.338%; top: 22.177%; width: 12.484%; }
+.favorites-page .dm-diary     { left: 37.264%; top: 21.774%; width: 12.484%; }
+.favorites-page .dm-favorites { left: 50.252%; top: 22.379%; width: 12.484%; }
+.favorites-page .dm-about     { left: 63.178%; top: 21.976%; width: 12.484%; }
 .favorites-page .d-menu a:hover, .favorites-page .d-menu a:focus-visible {
   filter: brightness(1.04) drop-shadow(0 4px 5px rgba(110, 40, 40, .3));
 }
@@ -791,7 +788,7 @@ body.favorites-page {
 }
 .favorites-page .d-title:hover { background: rgba(255, 240, 235, .14); box-shadow: 0 0 14px rgba(255, 235, 225, .4); }
 
-.f-paper { left: 26.6%; top: 43%; width: 42.8%; height: 38.5%; scrollbar-color: rgba(180, 100, 100, .45) transparent; }
+.f-paper { left: 26.6%; top: 37.96%; width: 42.8%; height: 43.54%; scrollbar-color: rgba(180, 100, 100, .45) transparent; }
 .f-paper .page-intro { color: #7a5450; }
 .f-paper .tabs { gap: 2%; margin: .7em 0 1.1em; flex-wrap: wrap; }
 .f-paper .tabs button {
@@ -820,11 +817,10 @@ body.favorites-page {
 @media (max-width: 699px) {
   body.favorites-page { display: block; }
   .favorites-page .dstage { aspect-ratio: 863 / 1822; }
-  .favorites-page .d-title { left: 24%; top: 2.5%; width: 52%; height: 9.5%; }
-  .favorites-page .dm-writings  { left: 16.107%; top: 14.105%; width: 31.750%; }
-  .favorites-page .dm-diary     { left: 52.028%; top: 14.105%; width: 31.518%; }
-  .favorites-page .dm-favorites { left: 15.875%; top: 20.692%; width: 31.981%; }
-  .favorites-page .dm-about     { left: 52.028%; top: 20.692%; width: 31.518%; }
+  .favorites-page .dm-writings  { left: 17.381%; top: 12.788%; width: 27.810%; }
+  .favorites-page .dm-diary     { left: 54.809%; top: 12.733%; width: 27.810%; }
+  .favorites-page .dm-favorites { left: 17.381%; top: 18.880%; width: 27.810%; }
+  .favorites-page .dm-about     { left: 54.809%; top: 18.771%; width: 27.810%; }
   .f-paper { left: 11%; top: 30.6%; width: 78%; height: 26%; }
 
   .f-paper .tabs { gap: 1.5%; flex-wrap: nowrap; }
@@ -845,11 +841,10 @@ body.about-page {
   color: #2a2740;
   font-family: "MaruBuriSemiBold", "MaruBuri", "Noto Serif KR", serif;
 }
-.about-page .d-title { left: 34%; top: 1.5%; width: 30%; height: 18%; }
-.about-page .dm-writings  { left: 24.716%; top: 19.960%; width: 12.610%; }
-.about-page .dm-diary     { left: 37.327%; top: 19.960%; width: 12.610%; }
-.about-page .dm-favorites { left: 50.063%; top: 19.960%; width: 12.610%; }
-.about-page .dm-about     { left: 62.674%; top: 19.758%; width: 12.610%; }
+.about-page .dm-writings  { left: 24.653%; top: 21.371%; width: 11.791%; }
+.about-page .dm-diary     { left: 37.579%; top: 21.371%; width: 11.791%; }
+.about-page .dm-favorites { left: 50.567%; top: 21.371%; width: 11.854%; }
+.about-page .dm-about     { left: 63.493%; top: 21.371%; width: 11.791%; }
 .about-page .d-menu a:hover, .about-page .d-menu a:focus-visible {
   filter: brightness(1.08) drop-shadow(0 4px 6px rgba(0, 0, 0, .5));
 }
@@ -872,11 +867,10 @@ body.about-page {
 
 @media (max-width: 699px) {
   body.about-page { display: block; }
-  .about-page .d-title { left: 22.5%; top: 1%; width: 55%; height: 10.4%; }
-  .about-page .dm-writings  { left: 19.931%; top: 11.745%; width: 28.042%; }
-  .about-page .dm-diary     { left: 52.376%; top: 11.745%; width: 27.810%; }
-  .about-page .dm-favorites { left: 19.931%; top: 17.892%; width: 28.042%; }
-  .about-page .dm-about     { left: 52.839%; top: 17.783%; width: 27.578%; }
+  .about-page .dm-writings  { left: 18.540%; top: 12.514%; width: 25.377%; }
+  .about-page .dm-diary     { left: 56.083%; top: 12.514%; width: 25.145%; }
+  .about-page .dm-favorites { left: 18.540%; top: 18.551%; width: 25.492%; }
+  .about-page .dm-about     { left: 56.431%; top: 18.551%; width: 24.565%; }
   .a-paper { left: 12.5%; top: 29%; width: 75%; height: 29.6%; padding: 0 3% 2.2em; }
   .a-paper .about-name { font-size: 1.12em; }
   .a-paper .about-block h2 { font-size: 1.15em; }
