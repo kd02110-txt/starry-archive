@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -234,25 +234,56 @@
     header { min-height: 0; margin-bottom: 24px; }
     header h1 img { width: min(290px, calc(100vw - 50px)); }
   }
+
+  /* 천 다이어리 틀 (시안 가): 가장자리 그림을 늘려 씀(border-image). 데님 퀼팅 표지 + 크림 펠트 모서리 + 분홍·크림 종이 겹 */
+  .diary { padding: 0; border-radius: 0; background: none; box-shadow: none;
+    border-style: solid; border-color: transparent; border-width: 90px 87px 97px 87px;
+    border-image: url("images/site/write/diary-frame.png") 126 123 137 123 fill round;
+    filter: drop-shadow(0 12px 18px rgba(30, 45, 90, .35)); }
+  .diary::before { content: none; }
+  .wrap { margin: -20px -22px -24px; padding: 0 0 4px; background: none; box-shadow: none; border-radius: 0; }
+  .wrap::before { content: none; }
+  .diary-clip { top: -128px; right: 30px; }
+  .diary-ribbon { bottom: -205px; }
+  .diary-clasp { top: 160px; right: -120px; }
+  .actions { background: linear-gradient(to bottom, rgba(250, 226, 205, 0), rgba(250, 226, 205, .92) 55%); }
+  @media (max-width: 699px) {
+    .diary { border-width: 56px 52px 60px 52px; }
+    .wrap { margin: -12px -13px -14px; }
+    .diary-clip { top: -86px; right: 18px; }
+    .diary-ribbon { bottom: -146px; }
+  }
+
+  /* 꽉 찬 배경 (시안 나의 소품, 연필 빼고 편지 봉투를 그 자리로): 화면에 고정된 한 장 그림, 다이어리만 스크롤 */
+  body { background: #8ea6d9; }
+  body::before { content: ""; position: fixed; inset: 0; z-index: -1;
+    background: #8ea6d9 url("images/site/write/bg.jpg") center / cover no-repeat; }
+  .gframe { border: 0; box-shadow: none; margin: 0; min-height: 100vh; }
+  .stage { padding: 64px 16px 120px; }
+  header { min-height: 0; margin-bottom: 40px; }
+  .diary { width: min(860px, 56vw); margin: 0 auto; }
+  .diary-clasp { display: block; }
+  @media (max-width: 699px) {
+    body::before { background-image: url("images/site/write/bg-mobile.jpg"); }
+    .stage { padding: 92px 10px 46vw; }
+    header { margin: 0 0 40px; }
+    .diary { width: auto; }
+    .diary-clasp { display: none; }
+  }
+  @media (max-width: 699px) {
+    .actions { flex-wrap: wrap; row-gap: 2px; padding: 8px 0 4px; }
+    .danger-group button { white-space: nowrap; }
+    .star-group { flex-shrink: 0; }
+    .danger-group button { padding: 4px 12px; font-size: .78rem; }
+    #save-draft, #publish { width: 84px; height: 80px; padding-top: 10px; font-size: .72rem; }
+  }
 </style>
 </head>
 <body>
 <div class="gframe">
   <!-- 금색 테두리 모서리: 레이스(왼쪽 위·오른쪽 아래), 금 장식(오른쪽 위·왼쪽 아래) -->
-  <img class="corner c-tl" src="images/site/lace-tl.png" alt="" aria-hidden="true">
-  <img class="corner c-br" src="images/site/lace-br.png" alt="" aria-hidden="true">
-  <img class="corner c-tr" src="images/site/corner-ornament.png" alt="" aria-hidden="true">
-  <img class="corner c-bl" src="images/site/corner-ornament.png" alt="" aria-hidden="true">
 <div class="stage">
   <!-- 꾸밈 패치 (그림만, 누르는 곳 아님) -->
-  <img class="deco deco-stars" data-check="patch" src="images/site/write/stars.png" alt="" aria-hidden="true">
-  <img class="deco deco-shooting" data-check="patch" src="images/site/write/shooting.png" alt="" aria-hidden="true">
-  <img class="deco deco-flower-l" data-check="patch" src="images/site/write/flower-left.png" alt="" aria-hidden="true">
-  <img class="deco deco-flower-r" data-check="patch" src="images/site/write/flower-right.png" alt="" aria-hidden="true">
-  <img class="deco gstar g1" data-check="patch" src="images/site/star-5.png" alt="" aria-hidden="true">
-  <img class="deco gstar g2" data-check="patch" src="images/site/star-8.png" alt="" aria-hidden="true">
-  <img class="deco gstar g3" data-check="patch" src="images/site/star-6.png" alt="" aria-hidden="true">
-  <img class="deco gstar g4" data-check="patch" src="images/site/star-5.png" alt="" aria-hidden="true">
 
   <header>
     <h1><a href="index.html" data-check="title" title="홈페이지로"><img src="images/site/write/title-line.png" alt="baebae's Starry Archive"></a><span>글쓰기</span></h1>
