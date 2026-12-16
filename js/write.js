@@ -17,6 +17,32 @@
   var KEY_TOKEN = 'baebae-write-token';
   var KEY_BACKUP = 'baebae-write-backup';
 
+  // 구경용 화면: write.html?demo — 열쇠 없이 예시 글로 둘러보기만. GitHub에는 아무것도 보내지 않고,
+  // 이 기기의 진짜 열쇠·임시 백업도 건드리지 않는다.
+  var DEMO = /(^|[?&])demo(=|&|$)/.test(location.search.slice(1));
+  if (DEMO) KEY_BACKUP = 'baebae-write-demo-backup';
+  var DEMO_NO = '구경용 화면이라 저장·발행은 되지 않아요. 버튼과 꾸미기 도구는 마음껏 눌러 보세요.';
+  var DEMO_DRAFTS = {
+    'drafts/demo-1.json': { postId: null, section: 'diary', kind: 'daily', title: '(예시) 비 오는 날 산책', body: '## 오늘\n\n우산을 쓰고 동네를 한 바퀴 걸었다.\n\n- 따뜻한 차\n- 좋아하는 노래\n\n> 천천히 걸어도 괜찮다.', slug: '', date: '2026-12-16', description: '', by: '', secret: false, savedAt: '2026-12-16T09:30:00Z' },
+    'drafts/demo-2.json': { postId: null, section: 'diary', kind: 'diary', title: '(예시) 나만 보는 일기', body: '비밀글은 홈페이지에 올라가지 않고 나만 볼 수 있어요.', slug: '', date: '2026-12-15', description: '', by: '', secret: true, savedAt: '2026-12-15T22:10:00Z' }
+  };
+  function demoApi(path, opts) {
+    if ((opts.method || 'GET') !== 'GET') { var e = new Error(DEMO_NO); e.status = 0; return Promise.reject(e); }
+    var m = path.match(/\/contents\/([^?]*)/), f = m ? decodeURI(m[1]) : '';
+    if (!m) return Promise.resolve({ permissions: { push: true } });
+    if (path.indexOf('/' + SITE_REPO + '/') > 0 && f === 'data/posts.json') {
+      return fetch('data/posts.json', { cache: 'no-store' }).then(function (r) { return r.text(); })
+        .then(function (t) { return { content: b64encode(t), sha: 'demo' }; });
+    }
+    if (path.indexOf('/' + DRAFT_REPO + '/') > 0) {
+      if (f === 'drafts') return Promise.resolve(Object.keys(DEMO_DRAFTS).map(function (k) { return { path: k, name: k.slice(7), type: 'file', sha: 'demo' }; }));
+      if (DEMO_DRAFTS[f]) return Promise.resolve({ content: b64encode(JSON.stringify(DEMO_DRAFTS[f])), sha: 'demo' });
+    }
+    if (opts.allow404) return Promise.resolve(null);
+    return Promise.reject(new Error(DEMO_NO));
+  }
+  function demoBlock() { if (DEMO) { say(DEMO_NO, 'err'); return true; } return false; }
+
   var KIND_LABEL = { diary: 'Diary', daily: 'Daily', essay: 'Essay', novel: 'Novel', books: 'Books', movies: 'Movies', things: 'Things' };
   var SECTION_LABEL = { diary: 'Diary', writings: 'Writings', favorites: 'Favorites' };
   // Favorites는 글마다 페이지가 없고 favorites.html 안의 카드 한 장
@@ -40,7 +66,7 @@
   }
 
   var $ = function (id) { return document.getElementById(id); };
-  var token = localStorage.getItem(KEY_TOKEN) || '';
+  var token = DEMO ? '' : (localStorage.getItem(KEY_TOKEN) || '');
   var posts = [];      // 발행한 글 (posts.json)
   var drafts = [];     // 임시 글 {path, sha, data}
   var cur = null;      // 지금 쓰는 글
@@ -292,6 +318,7 @@
   // ---------------------------------------------------------------- GitHub
   function api(path, opts) {
     opts = opts || {};
+    if (DEMO) return demoApi(path, opts);
     return fetch('https://api.github.com' + path, {
       method: opts.method || 'GET',
       cache: 'no-store',
@@ -652,6 +679,7 @@
   }
 
   function addPhotos(fileList) {
+    if (demoBlock()) return;
     var files = Array.prototype.slice.call(fileList || []);
     if (!files.length) return;
     var t = $('body'), at = t.selectionEnd, done = 0, lines = [];
@@ -738,6 +766,7 @@
   }
 
   function saveDraft() {
+    if (demoBlock()) return;
     var p = readForm(), err = validate(p, false);
     if (err) return say(err, 'err');
     // 발행한 글을 비밀글로 바꾸면: 홈페이지에서 내리고 비밀글로 보관
@@ -760,6 +789,7 @@
   }
 
   function publish() {
+    if (demoBlock()) return;
     if ($('secret').checked) return saveDraft(); // 비밀글은 발행하지 않고 비공개로 저장
     var p = readForm(), err = validate(p, true);
     if (err) return say(err, 'err');
@@ -869,6 +899,7 @@
   }
 
   function unpublish(opts) {
+    if (demoBlock()) return;
     var p = readForm();
     var toSecret = !!(opts && opts.secret);
     if (!toSecret) p.secret = false;
@@ -914,6 +945,7 @@
   }
 
   function deleteDraft() {
+    if (demoBlock()) return;
     if (!cur.draftPath) return;
     if (!confirm('임시 저장본 "' + (cur.title || '(제목 없음)') + '"을(를) 지울까요? 되돌릴 수 없어요.' + (cur.postId ? '\n(이미 발행한 글은 그대로 있어요.)' : ''))) return;
     busy(true); say('지우는 중…');
@@ -948,6 +980,7 @@
     });
   });
   $('forget-token').addEventListener('click', function () {
+    if (demoBlock()) return;
     if (!confirm('이 기기에서 열쇠를 지울까요? 다시 쓰려면 열쇠를 새로 넣어야 해요.')) return;
     localStorage.removeItem(KEY_TOKEN); token = '';
     show('v-key'); say('열쇠를 지웠어요.', 'ok');
@@ -1003,5 +1036,12 @@
   // 테스트용으로 바깥에 꺼내 둠
   window.__write = { shrink: shrink, photoName: photoName, autoDesc: autoDesc, photosIn: photosIn, render: render, postPage: postPage, favListHtml: favListHtml, listHtml: listHtml, sitemapInner: sitemapInner, llmsWith: llmsWith, splice: splice };
 
-  if (token) refresh(); else show('v-key');
+  if (DEMO) {
+    var note = document.createElement('p');
+    note.className = 'notice demo-note';
+    note.innerHTML = '👀 <b>구경용 화면</b>이에요. 예시 글로 둘러볼 수 있고, 저장·발행은 되지 않아요.';
+    var wrap = document.querySelector('.wrap'); wrap.insertBefore(note, wrap.firstChild);
+    document.title = '글쓰기 (구경용) · ' + document.title;
+  }
+  if (token || DEMO) refresh(); else show('v-key');
 })();

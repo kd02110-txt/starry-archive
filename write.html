@@ -302,6 +302,11 @@
   .secret-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 12px 0 0; color: #5a3b2e; font-size: .95rem; cursor: pointer; }
   .secret-row input { width: 20px; height: 20px; padding: 0; margin: 0; flex: none; accent-color: #55648e; border-radius: 4px; cursor: pointer; }
   .secret-row small { color: #8a7466; font-size: .82rem; word-break: keep-all; }
+
+  /* 구경용 화면 안내 */
+  .demo-note { margin: 0 0 14px; text-align: center; font-size: .92rem; }
+  /* 좁은 휴대폰: 목록 날짜 줄이 길면 줄을 바꿔 '열기' 버튼이 밀려나지 않게 */
+  @media (max-width: 699px) { ul.list li .t small { white-space: normal; } ul.list li button { flex-shrink: 0; } }
 </style>
 </head>
 <body>
@@ -430,6 +435,6 @@
 </div>
 </div>
 <!-- 코드를 고치면 v= 숫자를 바꾼다 (브라우저가 옛 코드를 붙잡고 있지 않게) -->
-<script src="js/write.js?v=20261216-2"></script>
+<script src="js/write.js?v=20261216-3"></script>
 </body>
 </html>
