@@ -86,14 +86,183 @@
   #preview .fav-by { font-size: .9rem; color: #7a5450; }
   .fav-note { margin-top: .5em; font-size: .92em; word-break: keep-all; }
   .fav-note > * + * { margin-top: .6em; }
+
+  /* ---------- 꾸밈: 첫 화면처럼 하늘색 데님 위의 다이어리 (시안 A, 2026-12-16)
+     그림 부품은 images/site/write/ (ChatGPT로 그려 받아 오려 냄). 칸·버튼·글자는 진짜 화면 요소라 기능은 그대로. ---------- */
+  :root { --sheet: #f9e8d9; --stitch-blue: #6f86bf; --stitch-red: #d98a8a; --denim: #3f5c9b; }
+  body { background: #a3b3dc url("images/site/denim-tile.jpg") repeat; background-size: 360px auto; }
+  .stage { position: relative; max-width: 1240px; margin: 0 auto; padding: 18px 16px 150px; }
+
+  /* 패치: 다이어리·제목과 겹치지 않는 자리 */
+  .deco { position: absolute; pointer-events: none; user-select: none; filter: drop-shadow(0 4px 5px rgba(30, 45, 90, .28)); }
+  .deco-stars    { left: 14px;  top: 12px; width: 190px; }
+  .deco-shooting { right: 18px; top: 22px; width: 230px; }
+  .deco-flower-l, .deco-flower-r { top: 290px; width: 150px; display: none; }
+  .deco-flower-l { left: 22px; }
+  .deco-flower-r { right: 22px; }
+  @media (min-width: 1200px) { .deco-flower-l, .deco-flower-r { display: block; } }
+  @media (max-width: 900px) { .deco-shooting { width: 170px; } }
+
+  header { display: block; text-align: center; margin: 0 0 30px; }
+  header h1 { line-height: 1; }
+  header h1 a { display: inline-block; }
+  header h1 img { display: block; width: 250px; height: auto; filter: drop-shadow(0 3px 4px rgba(30, 45, 90, .25)); }
+  header h1 span { display: block; margin: 4px 0 0; font-size: 1.05rem; color: #fff; text-shadow: 0 1px 3px rgba(30, 45, 90, .6); }
+
+  /* 다이어리: 데님 표지 > 분홍·크림 종이 겹 > 바느질 종이 */
+  .diary { position: relative; z-index: 1; max-width: 860px; margin: 0 auto; padding: 24px; border-radius: 34px;
+    background: var(--denim) url("images/site/denim-tile.jpg") repeat; background-size: 240px auto; background-blend-mode: multiply;
+    box-shadow: 0 14px 28px rgba(30, 45, 90, .35); }
+  .diary::before { content: ""; position: absolute; inset: 8px; border: 2px dashed rgba(246, 231, 211, .85); border-radius: 27px; pointer-events: none; }
+  .diary-clip { position: absolute; z-index: 3; top: -42px; right: 64px; width: 74px; filter: drop-shadow(0 3px 3px rgba(30, 45, 90, .3)); pointer-events: none; }
+  .diary-ribbon { position: absolute; z-index: -1; bottom: -112px; left: 22%; width: 46px; pointer-events: none; }
+  .wrap { position: relative; max-width: none; margin: 0; padding: 28px 30px 18px; border-radius: 22px;
+    background: var(--sheet) url("images/site/write/paper.jpg") repeat; background-size: 300px auto;
+    box-shadow: 0 0 0 4px #f6e7d3, 0 0 0 8px #eaa9ae, 0 0 0 11px #f6e7d3, 0 4px 0 11px #d99aa0; }
+  .wrap::before { content: ""; position: absolute; inset: 9px; border: 2px dashed rgba(217, 138, 138, .7); border-radius: 16px; pointer-events: none; }
+
+  /* 칸: 파란 바느질 선 테두리 */
+  input, select, textarea { background-color: rgba(255, 251, 244, .72); border: 2px dashed var(--stitch-blue); border-radius: 14px; }
+  select { appearance: none; -webkit-appearance: none; padding-right: 36px;
+    background-image: linear-gradient(45deg, transparent 50%, #7a5a3a 50%), linear-gradient(-45deg, transparent 50%, #7a5a3a 50%);
+    background-position: right 18px top 52%, right 12px top 52%; background-size: 6px 6px; background-repeat: no-repeat; }
+  #place { max-width: 360px; }
+  #body, #preview { border-radius: 16px; }
+  #preview.card { background: rgba(255, 251, 244, .8); border: 2px dashed var(--stitch-blue); }
+  label { color: #7a5a4a; }
+
+  /* 다이어리 안 작은 버튼: 둥근 펠트 (크림 / 데님) */
+  button, .btn { border: 0; border-radius: 0; background: none; padding: 7px 20px;
+    border-image: url("images/site/write/pill-cream.png") 64 fill / 19px stretch; color: #5a3b2e; }
+  button.small { padding: 5px 18px; }
+  button.primary { border-image-source: url("images/site/write/pill-denim.png"); background: none; color: #fff; text-shadow: 0 1px 2px rgba(20, 30, 70, .6); }
+  button.danger { color: var(--berry); }
+  button:hover { transform: translateY(-1px); filter: brightness(1.04); }
+
+  /* 꾸미기 버튼 줄: 크림·체크무늬·분홍 인덱스 탭 */
+  .toolbar { gap: 6px; margin: 18px 0 8px; align-items: flex-end; }
+  .toolbar button { border-image: none; background: url("images/site/write/tab-cream.png") center / 100% 100% no-repeat;
+    padding: 10px 17px 21px; min-width: 64px; font-size: .86rem; line-height: 1.4; color: #5a3b2e; filter: drop-shadow(0 2px 2px rgba(120, 80, 60, .18)); }
+  .toolbar button:nth-of-type(3n+2) { background-image: url("images/site/write/tab-check.png"); text-shadow: 0 0 2px #fffaf0, 0 0 3px #fffaf0, 0 0 4px #fffaf0; color: #3f2a20; }
+  .toolbar button:nth-of-type(3n) { background-image: url("images/site/write/tab-pink.png"); }
+  .toolbar button[aria-pressed="true"] { filter: drop-shadow(0 0 5px rgba(240, 200, 90, .9)); }
+
+  /* 임시 저장·발행: 별 모양 펠트 버튼, 오른쪽 아래 */
+  .actions { background: linear-gradient(to bottom, rgba(249, 232, 217, 0), rgba(249, 232, 217, .9) 55%); align-items: center; padding: 14px 0 6px; }
+  .actions { flex-wrap: wrap; }
+  .danger-group { display: flex; gap: 8px; flex-wrap: wrap; }
+  .star-group { display: flex; gap: 6px; margin-left: auto; }
+  #save-draft, #publish { width: 128px; height: 121px; padding: 16px 0 0; border-image: none; line-height: 1.25; font-size: .84rem; white-space: nowrap;
+    background: url("images/site/write/star-cream.png") center / contain no-repeat; filter: drop-shadow(0 3px 3px rgba(60, 50, 90, .25)); }
+  #publish { background-image: url("images/site/write/star-denim.png"); }
+
+  /* 목록·카드: 바느질 선 */
+  ul.list li, .card { background: rgba(255, 251, 244, .78); border: 2px dashed rgba(111, 134, 191, .6); }
+  ul.list .empty { background: none; }
+  h2 { color: var(--denim); }
+
+  @media (max-width: 699px) {
+    .stage { padding: 10px 10px 130px; }
+    .deco-stars { left: 6px; top: 8px; width: 92px; }
+    .deco-shooting { right: 8px; top: 14px; width: 104px; }
+    header { margin: 80px 0 24px; }
+    header h1 img { width: 190px; }
+    .diary { padding: 14px; border-radius: 26px; }
+    .diary::before { inset: 5px; border-radius: 21px; }
+    .diary-clip { top: -34px; right: 30px; width: 56px; }
+    .diary-ribbon { width: 38px; bottom: -96px; }
+    .wrap { padding: 22px 16px 14px; border-radius: 18px; }
+    .wrap::before { inset: 6px; border-radius: 13px; }
+    .toolbar { gap: 5px; }
+    .toolbar button { min-width: 0; padding: 7px 10px 17px; font-size: .78rem; }
+    ul.list li .t small { white-space: nowrap; }
+    #save-draft, #publish { width: 112px; height: 106px; font-size: .8rem; }
+  }
+
+  /* 시안 A에 더 가깝게: 금색 테두리 + 모서리(레이스·금 장식), 작은 금별, 데님 잠금 탭, 한 줄 제목 */
+  .gframe { --k: .9; position: relative; margin: 12px; min-height: calc(100vh - 24px);
+    border: 2px solid #d7a748; box-shadow: inset 0 0 0 1px rgba(255, 236, 190, .45), 0 0 0 1px rgba(120, 80, 20, .15); }
+  .corner { position: absolute; z-index: 0; pointer-events: none; height: auto; max-width: none; }
+  .c-tl { --k: .7; width: calc(300px * var(--k)); left: calc(-1px - 11px * var(--k)); top: calc(-1px - 20px * var(--k)); }
+  .c-br { width: calc(290px * var(--k)); right: calc(-1px - 11px * var(--k)); bottom: calc(-1px - 21px * var(--k)); }
+  .c-bl { width: calc(100px * var(--k)); left: calc(-1px - 11px * var(--k)); bottom: calc(-1px - 21px * var(--k)); }
+  .c-tr { width: calc(100px * var(--k)); right: calc(-1px - 11px * var(--k)); top: calc(-1px - 21px * var(--k)); transform: rotate(180deg); }
+  .stage { padding-bottom: 190px; }
+  .deco-shooting { top: 80px; }
+  /* 넓은 화면: 왼쪽 위 레이스 옆으로 별 패치 */
+  .c-tl { display: none; }
+  @media (min-width: 1100px) {
+    .c-tl { display: block; }
+    .deco-stars { left: 212px; top: 14px; width: 170px; }
+  }
+  .gstar { display: none; }
+  .deco-flower-l, .deco-flower-r { width: 140px; }
+  .deco-flower-l { left: 14px; } .deco-flower-r { right: 14px; }
+  .deco-flower-l, .deco-flower-r { display: none !important; }
+  @media (min-width: 1280px) {
+    .deco-flower-l, .deco-flower-r, .gstar { display: block !important; }
+  }
+  .g1 { width: 22px; left: calc(50% - 165px); top: 40px; transform: rotate(-10deg); }
+  .g2 { width: 20px; left: calc(50% + 145px); top: 52px; }
+  .g3 { width: 26px; left: 70px; top: 630px; transform: rotate(12deg); }
+  .g4 { width: 22px; right: 70px; top: 660px; }
+  .diary-clasp { display: none; position: absolute; z-index: 3; right: -36px; top: 250px; width: 60px; pointer-events: none; filter: drop-shadow(0 3px 3px rgba(30, 45, 90, .3)); }
+  @media (min-width: 1000px) { .diary-clasp { display: block; } }
+
+  @media (max-width: 699px) {
+    .gframe { --k: .42; margin: 6px; min-height: calc(100vh - 12px); }
+    .c-tl { display: block; --k: .42; }
+    .stage { padding-bottom: 140px; }
+    .deco-stars { left: 132px; top: 8px; width: 72px; }
+    .deco-shooting { right: 8px; top: 40px; width: 84px; }
+    header { margin-top: 86px; }
+    .diary-clasp { display: none; }
+  }
+  /* 한 줄 제목: 별 패치·별똥별과 겹치지 않는 너비 */
+  @media (min-width: 700px) {
+    header { min-height: 160px; margin-bottom: 18px; }
+    header h1 img { width: 300px; }
+    .deco-stars { width: 150px; }
+  }
+  .g1 { left: calc(50% + 250px); top: 30px; transform: rotate(-10deg); }
+  .g2 { left: calc(50% - 200px); top: 100px; }
+  @media (min-width: 1100px) {
+    header h1 img { width: 440px; }
+    .deco-stars { width: 170px; }
+  }
+  @media (max-width: 699px) {
+    header { min-height: 0; margin-bottom: 24px; }
+    header h1 img { width: min(290px, calc(100vw - 50px)); }
+  }
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="gframe">
+  <!-- 금색 테두리 모서리: 레이스(왼쪽 위·오른쪽 아래), 금 장식(오른쪽 위·왼쪽 아래) -->
+  <img class="corner c-tl" src="images/site/lace-tl.png" alt="" aria-hidden="true">
+  <img class="corner c-br" src="images/site/lace-br.png" alt="" aria-hidden="true">
+  <img class="corner c-tr" src="images/site/corner-ornament.png" alt="" aria-hidden="true">
+  <img class="corner c-bl" src="images/site/corner-ornament.png" alt="" aria-hidden="true">
+<div class="stage">
+  <!-- 꾸밈 패치 (그림만, 누르는 곳 아님) -->
+  <img class="deco deco-stars" data-check="patch" src="images/site/write/stars.png" alt="" aria-hidden="true">
+  <img class="deco deco-shooting" data-check="patch" src="images/site/write/shooting.png" alt="" aria-hidden="true">
+  <img class="deco deco-flower-l" data-check="patch" src="images/site/write/flower-left.png" alt="" aria-hidden="true">
+  <img class="deco deco-flower-r" data-check="patch" src="images/site/write/flower-right.png" alt="" aria-hidden="true">
+  <img class="deco gstar g1" data-check="patch" src="images/site/star-5.png" alt="" aria-hidden="true">
+  <img class="deco gstar g2" data-check="patch" src="images/site/star-8.png" alt="" aria-hidden="true">
+  <img class="deco gstar g3" data-check="patch" src="images/site/star-6.png" alt="" aria-hidden="true">
+  <img class="deco gstar g4" data-check="patch" src="images/site/star-5.png" alt="" aria-hidden="true">
+
   <header>
-    <h1>baebae's Starry Archive <span>글쓰기</span></h1>
-    <a href="index.html">홈페이지로 ↗</a>
+    <h1><a href="index.html" data-check="title" title="홈페이지로"><img src="images/site/write/title-line.png" alt="baebae's Starry Archive"></a><span>글쓰기</span></h1>
   </header>
+
+<div class="diary">
+  <img class="diary-clip" src="images/site/write/clip.png" alt="" aria-hidden="true">
+  <img class="diary-ribbon" src="images/site/write/bookmark.png" alt="" aria-hidden="true">
+  <img class="diary-clasp" src="images/site/write/clasp.png" alt="" aria-hidden="true">
+<div class="wrap" data-check="text">
 
   <!-- 1. 열쇠 넣기 (이 기기에서 처음 한 번) -->
   <section id="v-key" hidden>
@@ -184,15 +353,22 @@
     </details>
 
     <div class="actions">
-      <button id="save-draft">임시 저장</button>
-      <button class="primary" id="publish">발행하기</button>
+      <span class="danger-group">
+        <button class="danger" id="unpublish" hidden>발행 내리기</button>
+        <button class="danger" id="delete-draft" hidden>임시 글 지우기</button>
+      </span>
       <span class="grow"></span>
-      <button class="danger" id="unpublish" hidden>발행 내리기</button>
-      <button class="danger" id="delete-draft" hidden>임시 글 지우기</button>
+      <span class="star-group">
+        <button id="save-draft">임시 저장</button>
+        <button class="primary" id="publish">발행하기</button>
+      </span>
     </div>
   </section>
 
   <p id="status" role="status" aria-live="polite"></p>
+</div>
+</div>
+</div>
 </div>
 <!-- 코드를 고치면 v= 숫자를 바꾼다 (브라우저가 옛 코드를 붙잡고 있지 않게) -->
 <script src="js/write.js?v=20261216-1"></script>
