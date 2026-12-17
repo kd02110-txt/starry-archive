@@ -351,6 +351,12 @@ article > .page-title { font-family: "Song Myung", "Noto Serif KR", serif; font-
   display: block; max-width: 100%; height: auto; max-height: 70vh; width: auto; margin: 0 auto;
   border-radius: 4px; box-shadow: 0 2px 8px rgba(60, 40, 20, .18);
 }
+/* 영상(유튜브): 글상자 폭에 맞춘 16:9, 쇼츠(세로)는 9:16으로 화면 높이의 70%까지만 */
+.post-body figure.video iframe, .fav-note figure.video iframe {
+  display: block; width: 100%; aspect-ratio: 16 / 9; height: auto; border: 0; margin: 0 auto;
+  border-radius: 4px; box-shadow: 0 2px 8px rgba(60, 40, 20, .18); background: #000;
+}
+.post-body figure.video.vertical iframe, .fav-note figure.video.vertical iframe { aspect-ratio: 9 / 16; width: min(100%, calc(min(70vh, 640px) * 9 / 16)); height: auto; }
 .back-link { display: inline-block; margin-top: 32px; color: var(--berry); }
 
 /* ---------- 맨 아래: 노란 별 인스타그램 ---------- */

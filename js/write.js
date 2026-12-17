@@ -43,7 +43,7 @@
   }
   function demoBlock() { if (DEMO) { say(DEMO_NO, 'err'); return true; } return false; }
 
-  var KIND_LABEL = { diary: 'Diary', daily: 'Daily', essay: 'Essay', novel: 'Novel', books: 'Books', movies: 'Movies', things: 'Things' };
+  var KIND_LABEL = { diary: 'Diary', daily: 'Daily', vlog: 'Vlog', essay: 'Essay', novel: 'Novel', books: 'Books', movies: 'Movies', things: 'Things' };
   var SECTION_LABEL = { diary: 'Diary', writings: 'Writings', favorites: 'Favorites' };
   // Favorites는 글마다 페이지가 없고 favorites.html 안의 카드 한 장
   function isFav(p) { return p.section === 'favorites'; }
@@ -63,6 +63,17 @@
       if (m && PHOTO_NAME.test(m[2]) && names.indexOf(m[2]) < 0) names.push(m[2]);
     });
     return names;
+  }
+
+  // 영상: 본문에 유튜브 주소 한 줄만 두면 그 자리에서 재생 (파일은 유튜브에, 홈페이지에는 주소만)
+  // youtu.be/ID, youtube.com/watch?v=ID, /shorts/ID(세로), /live/ID, /embed/ID
+  function videoOf(line) {
+    var m = String(line || '').trim().match(/^(?:https?:\/\/)?(?:www\.|m\.)?(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:\S*?&)?v=|shorts\/|live\/|embed\/))([A-Za-z0-9_-]{11})(?:[?&#]\S*)?$/);
+    return m ? { id: m[1], vertical: /\/shorts\//.test(line) } : null;
+  }
+  function videoHtml(v) {
+    return '<figure class="video' + (v.vertical ? ' vertical' : '') + '"><iframe src="https://www.youtube-nocookie.com/embed/' + v.id +
+      '" title="영상" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></figure>';
   }
 
   var $ = function (id) { return document.getElementById(id); };
@@ -117,6 +128,7 @@
           (preview ? ' data-photo="' + m[2] + '"' : '') + '></figure>');
         return;
       }
+      if ((m = videoOf(line))) { flush(); out.push(videoHtml(m)); return; }
       if ((m = line.match(/^##\s+(.*)$/))) { flush(); out.push('<h2>' + inline(m[1]) + '</h2>'); return; }
       if (/^\s*(-{3,}|\*{3,})\s*$/.test(line)) { flush(); out.push('<hr>'); return; }
       if ((m = line.match(/^\s*[-*]\s+(.*)$/))) {
@@ -135,7 +147,7 @@
   }
 
   function plain(md) {
-    return String(md || '').replace(/^\s*!\[[^\]]*\]\([^)]*\)\s*$/gm, '').replace(/^\s*(-{3,}|\*{3,})\s*$/gm, '').replace(/^##\s+|^\s*[-*>]\s?|\*\*/gm, '').replace(/\s+/g, ' ').trim();
+    return String(md || '').split('\n').filter(function (l) { return !videoOf(l); }).join('\n').replace(/^\s*!\[[^\]]*\]\([^)]*\)\s*$/gm, '').replace(/^\s*(-{3,}|\*{3,})\s*$/gm, '').replace(/^##\s+|^\s*[-*>]\s?|\*\*/gm, '').replace(/\s+/g, ' ').trim();
   }
   function autoDesc(p) {
     var t = plain(p.body);
@@ -184,6 +196,7 @@
     var desc = esc(p.description || autoDesc(p));
     var url = SITE + postPath(p);
     var cover = photosIn(p.body)[0];
+    var clip = String(p.body || '').split('\n').map(videoOf).filter(Boolean)[0];
     function tag(name, label) {
       return '      <a class="dm-' + name + '" href="../' + name + '.html"' + (c.current === 'dm-' + name ? ' aria-current="page"' : '') +
         '><picture><source media="(max-width: 699px)" srcset="../images/site/' + c.img + '/tag-' + name + '-m.png"><img src="../images/site/' + c.img + '/tag-' + name + '.png" alt="' + label + '"></picture></a>';
@@ -220,10 +233,10 @@
       '<meta property="og:title" content="' + title + '">',
       '<meta property="og:description" content="' + desc + '">',
       '<meta property="og:url" content="' + url + '">',
-      // 사진이 있는 글은 첫 사진을 공유 그림으로
-      '<meta property="og:image" content="' + SITE + (cover ? PHOTO_PUBLIC + '/' + cover : 'images/site/og-image.jpg') + '">',
-      '<meta property="og:image:width" content="' + (cover ? cover.match(PHOTO_NAME)[3] : '1200') + '">',
-      '<meta property="og:image:height" content="' + (cover ? cover.match(PHOTO_NAME)[4] : '630') + '">',
+      // 사진이 있는 글은 첫 사진을, 사진 없이 영상만 있으면 영상 썸네일을 공유 그림으로
+      '<meta property="og:image" content="' + (cover ? SITE + PHOTO_PUBLIC + '/' + cover : clip ? 'https://i.ytimg.com/vi/' + clip.id + '/hqdefault.jpg' : SITE + 'images/site/og-image.jpg') + '">',
+      '<meta property="og:image:width" content="' + (cover ? cover.match(PHOTO_NAME)[3] : clip ? '480' : '1200') + '">',
+      '<meta property="og:image:height" content="' + (cover ? cover.match(PHOTO_NAME)[4] : clip ? '360' : '630') + '">',
       '<meta property="og:locale" content="ko_KR">',
       '<meta name="twitter:card" content="summary_large_image">',
       '<meta property="article:published_time" content="' + p.date + '">',
@@ -717,6 +730,17 @@
     backup();
   }
 
+  function addVideo() {
+    var at = $('body').selectionEnd;
+    var url = prompt('유튜브 영상 주소를 붙여 넣어 주세요.\n(유튜브 앱 → 공유 → 링크 복사. "일부 공개"로 올린 영상도 돼요.)');
+    if (url == null || !url.trim()) return;
+    url = url.trim();
+    var v = videoOf(url);
+    if (!v) { say('유튜브 영상 주소가 아니에요. youtu.be/… 나 youtube.com/watch?v=… 꼴의 주소를 넣어 주세요.', 'err'); return; }
+    insertLines(at, [url]);
+    say('영상을 넣었어요. 미리 보기에서 재생해 볼 수 있어요. (비공개 영상은 다른 사람에게 재생되지 않아요.)');
+  }
+
   function wrapSel(before, after, linePrefix) {
     var t = $('body'), a = t.selectionStart, b = t.selectionEnd, v = t.value;
     if (linePrefix) {
@@ -1009,6 +1033,7 @@
       else if (k === 'bold') wrapSel('**', '**');
       else if (k === 'hr') wrapSel('\n---\n', '');
       else if (k === 'photo') $('photo-input').click();
+      else if (k === 'video') addVideo();
       else if (k === 'dict') openDict();
       else if (k === 'spell') openSpell();
     });
@@ -1034,7 +1059,7 @@
   });
 
   // 테스트용으로 바깥에 꺼내 둠
-  window.__write = { shrink: shrink, photoName: photoName, autoDesc: autoDesc, photosIn: photosIn, render: render, postPage: postPage, favListHtml: favListHtml, listHtml: listHtml, sitemapInner: sitemapInner, llmsWith: llmsWith, splice: splice };
+  window.__write = { videoOf: videoOf, shrink: shrink, photoName: photoName, autoDesc: autoDesc, photosIn: photosIn, render: render, postPage: postPage, favListHtml: favListHtml, listHtml: listHtml, sitemapInner: sitemapInner, llmsWith: llmsWith, splice: splice };
 
   if (DEMO) {
     var note = document.createElement('p');

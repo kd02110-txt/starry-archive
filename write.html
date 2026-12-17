@@ -67,6 +67,9 @@
   .post-body hr { border: 0; text-align: center; margin: 1.6em 0; }
   .post-body hr::after { content: "✶ ✶ ✶"; letter-spacing: .6em; opacity: .6; }
   .post-body figure img, .fav-note figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; border-radius: 6px; }
+  .post-body figure, .fav-note figure { margin-left: 0; margin-right: 0; }
+  .post-body figure.video iframe { display: block; width: 100%; aspect-ratio: 16 / 9; height: auto; border: 0; margin: 0 auto; border-radius: 6px; background: #000; }
+  .post-body figure.video.vertical iframe { aspect-ratio: 9 / 16; width: min(100%, calc(min(70vh, 640px) * 9 / 16)); height: auto; }
   details { margin-top: 16px; }
   summary { cursor: pointer; color: var(--soft); font-size: .92rem; }
   .actions { position: sticky; bottom: 0; background: linear-gradient(to bottom, rgba(251,245,232,0), var(--paper) 30%); padding: 18px 0 12px; margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; }
@@ -360,6 +363,7 @@
     <select id="place">
       <option value="diary/diary">Diary · Diary</option>
       <option value="diary/daily">Diary · Daily</option>
+      <option value="diary/vlog">Diary · Vlog</option>
       <option value="writings/essay">Writings · Essay</option>
       <option value="writings/novel">Writings · Novel</option>
       <option value="favorites/books">Favorites · Books</option>
@@ -383,6 +387,7 @@
       <button type="button" data-md="hr">구분선</button>
       <button type="button" data-md="photo">📷 사진</button>
       <input type="file" id="photo-input" accept="image/*" multiple hidden>
+      <button type="button" data-md="video" title="유튜브 영상 주소를 붙여 넣으면 글 안에서 바로 재생돼요">🎬 영상</button>
       <button type="button" data-md="dict" title="고른 낱말을 네이버 국어사전에서 찾아요">📖 사전</button>
       <button type="button" data-md="spell" title="고른 부분(없으면 본문 전체)을 복사하고 네이버 맞춤법 검사기를 열어요">✔ 맞춤법</button>
       <span class="grow"></span>
@@ -435,6 +440,6 @@
 </div>
 </div>
 <!-- 코드를 고치면 v= 숫자를 바꾼다 (브라우저가 옛 코드를 붙잡고 있지 않게) -->
-<script src="js/write.js?v=20261216-3"></script>
+<script src="js/write.js?v=20261217-1"></script>
 </body>
 </html>
